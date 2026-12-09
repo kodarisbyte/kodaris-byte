@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Celular from '../components/Celular.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const media = (f: string) => `${base}media/${f}`;
@@ -39,6 +40,7 @@ const servicos = [
     icone: ['M12 3 21 8 12 13 3 8Z', 'M3 12l9 5 9-5', 'M3 16l9 5 9-5'],
     texto: 'Sistemas sob medida que tiram o seu negócio das planilhas e juntam tudo num lugar só.',
     exemplos: ['ERPs e gestão financeira', 'Controle de projetos e prazos', 'Integrações entre ferramentas'],
+    cases: 'Veja o ERP UNA e o Gestão de Seguros',
   },
 ];
 
@@ -73,9 +75,9 @@ const projetos = [
   },
 ];
 
-// Reels do Instagram (sem som por padrão; o botão liga o áudio).
+// Reels do Instagram (sem som por padrão; o botão liga o áudio). O manifesto fica no Contato.
+const manifesto = { arquivo: 'manifesto', titulo: 'Sua ideia ainda é só uma ideia?', link: 'https://www.instagram.com/p/Dgq-QCcxuri/' };
 const videos = [
-  { arquivo: 'manifesto', titulo: 'Sua ideia ainda é só uma ideia?', link: 'https://www.instagram.com/p/Dgq-QCcxuri/' },
   { arquivo: 'como-nasce-um-site', titulo: 'Como nasce um site', link: 'https://www.instagram.com/p/DgsRmVjxBXv/' },
   { arquivo: 'cinco-sinais', titulo: '5 sinais de que seu negócio precisa de um site', link: instagram },
 ];
@@ -187,6 +189,7 @@ const etapas = [
                   <ul class="servico-exemplos">
                     {s.exemplos.map((e) => <li>{e}</li>)}
                   </ul>
+                  {s.cases && <a class="servico-cases" href="#projetos">{s.cases} <span aria-hidden="true">→</span></a>}
                 </div>
               </li>
             ))}
@@ -199,9 +202,10 @@ const etapas = [
           <h2 class="secao-titulo">Projetos</h2>
           {projetos.map((p) => (
             <article class="case">
+              <div class="case-texto">
               <header class="case-topo">
+                <p class="case-meta"><span>{p.tipo}</span> {p.cliente}</p>
                 <h3 class="case-nome">{p.nome}</h3>
-                <p class="case-meta">{p.tipo} para {p.cliente}</p>
               </header>
               <div class="case-corpo">
                 <div>
@@ -212,6 +216,7 @@ const etapas = [
                   <h4>Depois</h4>
                   <p>{p.depois}</p>
                 </div>
+              </div>
               </div>
               {p.telas && (
                 <figure class="notebook">
@@ -258,30 +263,7 @@ const etapas = [
           <p class="videos-intro">Menos de um minuto cada. Postamos no <a href={instagram} target="_blank" rel="noopener">Instagram</a>.</p>
           <div class="videos">
             {videos.map((v) => (
-              <figure class="celular">
-                <div class="celular-corpo">
-                  <video
-                    class="celular-video"
-                    src={media(`videos/${v.arquivo}.mp4`)}
-                    poster={media(`videos/${v.arquivo}.webp`)}
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    aria-label={v.titulo}
-                  ></video>
-                  <div class="celular-controles">
-                    <input class="celular-volume" type="range" min="0" max="1" step="0.05" value="0.35" aria-label={`Volume: ${v.titulo}`} hidden />
-                  <button class="celular-som" type="button" aria-pressed="false" aria-label={`Ativar som: ${v.titulo}`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="mudo" d="M16 9l6 6M22 9l-6 6" /></svg>
-                  </button>
-                  </div>
-                </div>
-                <figcaption>
-                  <span class="celular-titulo">{v.titulo}</span>
-                  <a href={v.link} target="_blank" rel="noopener">Ver no Instagram</a>
-                </figcaption>
-              </figure>
+              <Celular src={media(`videos/${v.arquivo}.mp4`)} poster={media(`videos/${v.arquivo}.webp`)} titulo={v.titulo} link={v.link} />
             ))}
           </div>
         </div>
@@ -289,7 +271,9 @@ const etapas = [
 
       <section id="contato" class="contato">
         <div class="wrap">
-          <h2 class="contato-titulo">Tem uma ideia? A gente transforma em software.</h2>
+        <div class="contato-in">
+          <div class="contato-texto">
+          <h2 class="contato-titulo">Vamos conversar sobre o seu projeto?</h2>
           <p class="contato-sub">Conte o que você precisa. Respondemos com os próximos passos e uma estimativa.</p>
           <div class="hero-acoes">
             <a class="btn btn-primario" href={mailto}>
@@ -307,6 +291,9 @@ const etapas = [
             <!-- TODO: WhatsApp (bot de atendimento em construção) -->
           </div>
           <p class="contato-email">ou escreva direto para <a href={mailto}>{email}</a></p>
+          </div>
+          <Celular class="contato-celular" src={media(`videos/${manifesto.arquivo}.mp4`)} poster={media(`videos/${manifesto.arquivo}.webp`)} titulo={manifesto.titulo} link={manifesto.link} />
+        </div>
         </div>
       </section>
     </main>
@@ -427,11 +414,10 @@ const etapas = [
   }
   @keyframes piscar { 50% { opacity: 0; } }
   .hero-pe {
-    margin-top: clamp(28px, 5vh, 56px);
+    margin-top: clamp(28px, 5vh, 48px);
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 28px;
   }
   .hero-sub { max-width: 46ch; color: var(--texto-suave); font-size: 1.125rem; }
@@ -442,64 +428,10 @@ const etapas = [
   .videos-intro a { color: var(--lavanda-clara); }
   .videos {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(20px, 4vw, 48px);
-    max-width: 780px;
-    margin: 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 260px));
+    justify-content: center;
+    gap: clamp(24px, 5vw, 64px);
   }
-  .celular { margin: 0; }
-  .celular-corpo {
-    position: relative;
-    aspect-ratio: 9 / 16;
-    padding: 10px;
-    border-radius: 34px;
-    background: #1d1a2a;
-    border: 1px solid #34304a;
-    box-shadow: 0 30px 60px -28px rgb(0 0 0 / .8), 0 0 50px -24px rgb(122 95 176 / .5);
-  }
-  .celular-video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 25px;
-    background: #0b0a10;
-  }
-  .celular-controles {
-    position: absolute;
-    right: 20px;
-    bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0;
-    border-radius: 999px;
-    transition: background .2s, padding .2s;
-  }
-  .celular-controles:has(.celular-volume:not([hidden])) { background: rgb(20 18 30 / .75); padding-left: 14px; backdrop-filter: blur(4px); }
-  .celular-volume { width: 90px; accent-color: var(--lavanda); cursor: pointer; }
-  .celular-som {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: rgb(20 18 30 / .75);
-    color: #fff;
-    cursor: pointer;
-    backdrop-filter: blur(4px);
-    transition: background .2s;
-  }
-  .celular-som:hover, .celular-som[aria-pressed="true"] { background: var(--lavanda); color: #14121e; }
-  .celular-som svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .celular-som .onda { display: none; }
-  .celular-som[aria-pressed="true"] .onda { display: inline; }
-  .celular-som[aria-pressed="true"] .mudo { display: none; }
-  .celular figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 18px; text-align: center; }
-  .celular-titulo { font-weight: 500; }
-  .celular figcaption a { color: var(--texto-suave); font-size: .9rem; }
-  .celular figcaption a:hover { color: var(--lavanda-clara); }
   @media (max-width: 760px) {
     .videos {
       grid-template-columns: none;
@@ -510,7 +442,7 @@ const etapas = [
       scrollbar-width: none;
     }
     .videos::-webkit-scrollbar { display: none; }
-    .celular { scroll-snap-align: center; }
+    .videos > :global(.celular) { scroll-snap-align: center; }
   }
 
   /* ---------- seções ---------- */
@@ -523,16 +455,19 @@ const etapas = [
     color: var(--lavanda-clara);
   }
 
-  .servicos { list-style: none; margin: 0; padding: 0; }
+  .servicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .servico {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 24px 48px;
-    padding: clamp(28px, 4vh, 44px) 0;
-    border-top: 1px solid var(--linha);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px solid var(--linha);
+    border-radius: 24px;
+    overflow: hidden;
+    transition: border-color .3s;
   }
-  .servico:last-child { border-bottom: 1px solid var(--linha); }
+  .servico:hover { border-color: rgb(122 95 176 / .5); }
   /* brilho que segue o cursor (posição em --mx/--my, pelo script) */
   .servico::before {
     content: '';
@@ -558,18 +493,19 @@ const etapas = [
   }
   .servico:hover .servico-icone { stroke: var(--lavanda-clara); transform: translateY(-4px) rotate(-6deg); }
   .servico-nome {
-    font-size: clamp(2.4rem, 7vw, 5.6rem);
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
     font-weight: 200;
     line-height: 1;
     letter-spacing: -.03em;
     transition: color .3s, font-weight .3s;
   }
   .servico:hover .servico-nome { color: var(--lavanda-clara); font-weight: 400; }
-  .servico-corpo { max-width: 52ch; align-self: center; }
-  .servico-corpo > p { font-size: 1.125rem; }
-  .servico-exemplos { margin: 14px 0 0; padding: 0; list-style: none; color: var(--texto-suave); display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .servico-corpo { display: flex; flex-direction: column; flex: 1; }
+  .servico-exemplos { margin: 16px 0 0; padding: 0; list-style: none; color: var(--texto-suave); display: flex; flex-direction: column; gap: 6px; }
+  .servico-cases { margin-top: auto; padding-top: 20px; color: var(--lavanda-clara); text-decoration: none; font-weight: 500; }
+  .servico-cases:hover { text-decoration: underline; }
   .servico-exemplos li::before { content: '+ '; color: var(--violeta); }
-  @media (max-width: 760px) { .servico { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .servicos { grid-template-columns: 1fr; } }
 
   .case + .case { margin-top: 28px; }
   .case {
@@ -590,17 +526,30 @@ const etapas = [
     background: radial-gradient(circle, rgb(122 95 176 / .35), transparent 65%);
     pointer-events: none;
   }
-  .case-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: clamp(28px, 5vh, 48px); }
-  .case-nome { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 300; letter-spacing: -.02em; }
-  .case-meta { color: var(--texto-suave); }
-  .case-corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 5vw, 72px); position: relative; z-index: 1; }
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  .case > * { position: relative; z-index: 1; }
+  .case:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .case:nth-of-type(even) .case-texto { order: 2; }
+  .case-topo { margin-bottom: clamp(24px, 4vh, 36px); }
+  .case-nome { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
+  .case-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--texto-suave); font-size: .95rem; }
+  .case-meta span { padding: .3em .8em; border-radius: 999px; background: rgb(122 95 176 / .18); color: var(--lavanda-clara); }
+  .case-corpo { display: grid; gap: 22px; }
   .case-corpo h4 { margin: 0 0 8px; font: 500 1rem var(--f-texto); color: var(--lavanda); }
   .case-corpo p { max-width: 48ch; }
-  @media (max-width: 760px) { .case-corpo { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) {
+    .case, .case:nth-of-type(even) { grid-template-columns: 1fr; }
+    .case:nth-of-type(even) .case-texto { order: 0; }
+  }
   .mais-cases { margin-top: 28px; color: var(--texto-suave); }
 
   /* mockup: notebook com as telas do sistema passando */
-  .notebook { margin: clamp(40px, 7vh, 72px) auto 0; max-width: 920px; position: relative; z-index: 1; }
+  .notebook { margin: 0; width: 100%; position: relative; z-index: 1; }
   .notebook-tampa {
     background: #1d1a2a;
     border: 1px solid #34304a;
@@ -697,13 +646,29 @@ const etapas = [
   @media (max-width: 960px) { .etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .etapas { grid-template-columns: 1fr; } }
 
-  .contato { padding: clamp(96px, 16vh, 180px) 0; border-top: 1px solid var(--linha); text-align: left; }
+  .contato { padding: clamp(72px, 12vh, 140px) 0; border-top: 1px solid var(--linha); }
+  .contato-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    padding: clamp(32px, 6vw, 80px);
+    border-radius: 32px;
+    background:
+      radial-gradient(600px circle at 85% 20%, rgb(150 110 230 / .45), transparent 60%),
+      linear-gradient(135deg, #2a1d4a, #1a1430 60%, #120f22);
+    border: 1px solid rgb(150 110 230 / .3);
+  }
+  @media (max-width: 860px) {
+    .contato-in { grid-template-columns: 1fr; }
+    .contato-in > :global(.contato-celular) { max-width: 240px; justify-self: center; }
+  }
   .contato-titulo {
     font-size: clamp(2rem, 6vw, 4.8rem);
     font-weight: 300;
     line-height: 1.05;
     letter-spacing: -.03em;
-    max-width: 16ch;
+    max-width: 14ch;
   }
   .contato-sub { margin: 24px 0 36px; color: var(--texto-suave); max-width: 50ch; font-size: 1.125rem; }
 

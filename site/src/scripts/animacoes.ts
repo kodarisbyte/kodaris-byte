@@ -255,7 +255,7 @@ function iniciarServicos() {
       const x = e.clientX - r.left;
       linha.style.setProperty('--mx', `${x}px`);
       linha.style.setProperty('--my', `${e.clientY - r.top}px`);
-      moverNome?.((x / r.width - 0.5) * 24);
+      moverNome?.((x / r.width - 0.5) * 12);
     });
     linha.addEventListener('pointerleave', () => moverNome?.(0));
   });
