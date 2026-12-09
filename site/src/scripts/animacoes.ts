@@ -1,15 +1,31 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export function iniciarAnimacoes() {
+  iniciarRolagemSuave();
   iniciarBytes();
+  iniciarAura();
+  iniciarDigitacao();
+  iniciarTitulos();
   iniciarProcesso();
   iniciarServicos();
+  iniciarNotebook();
+  iniciarMoedaHover();
+  iniciarBotoesMagneticos();
+}
+
+/** Roda quando o hero aparece: depois da intro (evento kb:hero) ou logo, sem intro. */
+function quandoHeroAparecer(fn: () => void) {
+  if (document.documentElement.classList.contains('com-intro')) window.addEventListener('kb:hero', fn, { once: true });
+  else window.setTimeout(fn, 150);
 }
 
 // ===================================================================
@@ -178,12 +194,7 @@ function iniciarBytes() {
     document.addEventListener('visibilitychange', () => (document.hidden ? desligar() : inicio && ligar()));
   }
 
-  // Com a intro, monta quando o título aparece; sem ela, logo de cara.
-  if (document.documentElement.classList.contains('com-intro')) {
-    window.addEventListener('kb:hero', comecarMontagem, { once: true });
-  } else {
-    window.setTimeout(comecarMontagem, 150);
-  }
+  quandoHeroAparecer(comecarMontagem);
 }
 
 // ===================================================================
@@ -246,5 +257,184 @@ function iniciarServicos() {
       moverNome?.((x / r.width - 0.5) * 24);
     });
     linha.addEventListener('pointerleave', () => moverNome?.(0));
+  });
+}
+
+// ===================================================================
+// Rolagem suave (Lenis) ligada ao relógio do GSAP, para o ScrollTrigger acompanhar
+// ===================================================================
+
+function iniciarRolagemSuave() {
+  if (reduzMovimento()) return;
+  // âncoras: o Lenis já respeita o scroll-padding-top do CSS (altura do topo)
+  const lenis = new Lenis({ autoRaf: false, lerp: 0.1, anchors: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+// ===================================================================
+// Aura do hero segue o mouse devagar
+// ===================================================================
+
+function iniciarAura() {
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const aura = document.querySelector<HTMLElement>('.hero-aura');
+  if (!hero || !aura || !temMouse() || reduzMovimento()) return;
+  const irX = gsap.quickTo(aura, 'x', { duration: 2.2, ease: 'power3.out' });
+  const irY = gsap.quickTo(aura, 'y', { duration: 2.2, ease: 'power3.out' });
+  hero.addEventListener('pointermove', (e) => {
+    const r = aura.getBoundingClientRect();
+    // centro atual da aura sem o deslocamento já aplicado
+    const cx = r.left + r.width / 2 - Number(gsap.getProperty(aura, 'x'));
+    const cy = r.top + r.height / 2 - Number(gsap.getProperty(aura, 'y'));
+    irX((e.clientX - cx) * 0.35);
+    irY((e.clientY - cy) * 0.35);
+  });
+  hero.addEventListener('pointerleave', () => { irX(0); irY(0); });
+}
+
+// ===================================================================
+// "software." aparece letra por letra, como num terminal
+// ===================================================================
+
+function iniciarDigitacao() {
+  const alvo = document.querySelector<HTMLElement>('.digitar');
+  if (!alvo || reduzMovimento()) return;
+  const letras = Array.from(alvo.querySelectorAll<HTMLElement>('.letra'));
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor-digitar';
+  cursor.setAttribute('aria-hidden', 'true');
+
+  quandoHeroAparecer(() => {
+    const atraso = document.documentElement.classList.contains('com-intro') ? 450 : 250;
+    window.setTimeout(() => {
+      alvo.prepend(cursor);
+      letras.forEach((letra, i) => {
+        window.setTimeout(() => {
+          letra.classList.add('vista');
+          letra.after(cursor);
+          if (i === letras.length - 1) {
+            // pisca mais um pouco e some
+            window.setTimeout(() => gsap.to(cursor, { opacity: 0, duration: 0.4, onComplete: () => cursor.remove() }), 2600);
+          }
+        }, i * 85 + Math.random() * 40);
+      });
+    }, atraso);
+  });
+}
+
+// ===================================================================
+// Títulos das seções sobem palavra por palavra ao entrar na tela
+// ===================================================================
+
+function iniciarTitulos() {
+  if (reduzMovimento()) return;
+  gsap.utils.toArray<HTMLElement>('.secao-titulo, .contato-titulo').forEach((titulo) => {
+    SplitText.create(titulo, {
+      type: 'words',
+      mask: 'words',
+      autoSplit: true,
+      onSplit: (self) =>
+        gsap.from(self.words, {
+          yPercent: 110,
+          duration: 0.9,
+          ease: 'power4.out',
+          stagger: 0.06,
+          scrollTrigger: { trigger: titulo, start: 'top 88%', once: true },
+        }),
+    });
+  });
+}
+
+// ===================================================================
+// K do topo dá uma girada (moeda) quando o mouse passa
+// ===================================================================
+
+function iniciarMoedaHover() {
+  const marca = document.querySelector<HTMLElement>('.marca');
+  const moeda = document.querySelector<HTMLElement>('.marca-moeda');
+  if (!marca || !moeda || !temMouse() || reduzMovimento()) return;
+  marca.addEventListener('pointerenter', () => {
+    if (document.documentElement.classList.contains('com-intro') || gsap.isTweening(moeda)) return;
+    gsap.fromTo(
+      moeda,
+      { rotationY: 180, transformPerspective: 260 },
+      { rotationY: 540, duration: 1, ease: 'power3.out', onComplete: () => { gsap.set(moeda, { clearProps: "transform" }); } }
+    );
+  });
+}
+
+// ===================================================================
+// Botões puxam de leve na direção do cursor
+// ===================================================================
+
+function iniciarBotoesMagneticos() {
+  if (!temMouse() || reduzMovimento()) return;
+  gsap.utils.toArray<HTMLElement>('.btn').forEach((btn) => {
+    const irX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
+    const irY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const x = Number(gsap.getProperty(btn, 'x'));
+      const y = Number(gsap.getProperty(btn, 'y'));
+      irX((e.clientX - (r.left - x + r.width / 2)) * 0.3);
+      irY((e.clientY - (r.top - y + r.height / 2)) * 0.4);
+    });
+    btn.addEventListener('pointerleave', () => {
+      gsap.to(btn, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)', overwrite: true });
+    });
+  });
+}
+
+// ===================================================================
+// Projetos: notebook abre ao entrar na tela e as telas do sistema se alternam
+// ===================================================================
+
+function iniciarNotebook() {
+  gsap.utils.toArray<HTMLElement>('.notebook').forEach((note) => {
+    const tampa = note.querySelector<HTMLElement>('.notebook-tampa');
+    const imgs = gsap.utils.toArray<HTMLElement>('.notebook-img', note);
+    const abas = gsap.utils.toArray<HTMLElement>('.notebook-aba', note);
+    if (!tampa || imgs.length < 2) return;
+
+    let atual = 0;
+    const mostrar = (i: number) => {
+      if (i === atual) return;
+      const antes = imgs[atual];
+      atual = i;
+      imgs.forEach((img) => img.classList.toggle('ativa', img === imgs[i]));
+      abas.forEach((aba, k) => aba.classList.toggle('ativa', k === i));
+      if (reduzMovimento()) return;
+      gsap.fromTo(imgs[i], { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out', overwrite: true });
+      gsap.to(antes, { opacity: 0, duration: 0.9, ease: 'power2.out', overwrite: true });
+    };
+
+    // abas clicáveis (também param a troca automática por um tempo)
+    let relogio = 0;
+    let pausadoAte = 0;
+    abas.forEach((aba, i) => {
+      aba.setAttribute('role', 'button');
+      aba.tabIndex = 0;
+      const escolher = () => { pausadoAte = Date.now() + 8000; mostrar(i); };
+      aba.addEventListener('click', escolher);
+      aba.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(); } });
+    });
+
+    if (reduzMovimento()) return;
+    const ligar = () => {
+      if (relogio) return;
+      relogio = window.setInterval(() => { if (Date.now() > pausadoAte) mostrar((atual + 1) % imgs.length); }, 3400);
+    };
+    const desligar = () => { window.clearInterval(relogio); relogio = 0; };
+    ScrollTrigger.create({ trigger: note, start: 'top 85%', end: 'bottom 10%', onToggle: (st) => (st.isActive ? ligar() : desligar()) });
+
+    // tampa "abre" ao entrar e o notebook sobe um pouco mais devagar que a página
+    gsap.set(note, { perspective: 1400 });
+    gsap.fromTo(tampa, { rotationX: -28, transformOrigin: '50% 100%', opacity: 0.4 }, {
+      rotationX: 0, opacity: 1, ease: 'power2.out',
+      scrollTrigger: { trigger: note, start: 'top 95%', end: 'top 45%', scrub: 0.6 },
+    });
+    gsap.fromTo(note, { y: 50 }, { y: -30, ease: 'none', scrollTrigger: { trigger: note, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 }

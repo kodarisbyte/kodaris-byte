@@ -50,6 +50,26 @@ const projetos = [
     tipo: 'Sistema de gestão',
     antes: 'A agência controlava JOBs, prazos e financeiro em planilhas separadas. A informação ficava espalhada e era difícil saber o que estava atrasado.',
     depois: 'Um ERP feito para a rotina da agência: cada JOB com prazos, responsáveis e financeiro no mesmo lugar, e uma visão clara do que precisa de atenção.',
+    // Prints reais com dados de clientes e valores borrados (pixelados) antes de publicar.
+    telas: [
+      { src: 'una/jobs.webp', nome: 'JOBs' },
+      { src: 'una/fluxo.webp', nome: 'Fluxo de caixa' },
+      { src: 'una/abrir-job.webp', nome: 'Abrir JOB' },
+    ],
+  },
+  {
+    nome: 'Gestão de Seguros',
+    cliente: 'Corretora de seguros',
+    tipo: 'Sistema desktop',
+    antes: 'Segurados, apólices e vencimentos ficavam em planilhas. Renovações escapavam do prazo e o cálculo de prêmios e comissões era feito à mão.',
+    depois: 'Um programa para Windows que funciona offline: segurados, apólices, renovações agrupadas por urgência e financeiro com comissões e exportação para Excel.',
+    // Prints feitos com o banco de demonstração (nomes e documentos fictícios).
+    aviso: 'Dados fictícios',
+    telas: [
+      { src: 'seguros/painel.webp', nome: 'Painel' },
+      { src: 'seguros/apolices.webp', nome: 'Apólices' },
+      { src: 'seguros/renovacoes.webp', nome: 'Renovações' },
+    ],
   },
 ];
 
@@ -87,6 +107,7 @@ const etapas = [
         var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var vista = false;
         try { vista = sessionStorage.getItem('kb-intro') === '1'; } catch (e) {}
+        if (!reduz) document.documentElement.classList.add('anima');
         if (!reduz && !vista) document.documentElement.classList.add('com-intro');
       })();
     </script>
@@ -124,10 +145,10 @@ const etapas = [
         <div class="hero-aura" aria-hidden="true"></div>
         <canvas class="hero-bytes" aria-hidden="true"></canvas>
         <div class="wrap hero-in">
-          <h1 class="hero-titulo">
-            <span class="linha"><span>Transformamos</span></span>
-            <span class="linha"><span>ideias em</span></span>
-            <span class="linha"><span>software.</span></span>
+          <h1 class="hero-titulo" aria-label="Transformamos ideias em software.">
+            <span class="linha" aria-hidden="true"><span>Transformamos</span></span>
+            <span class="linha" aria-hidden="true"><span>ideias em</span></span>
+            <span class="linha" aria-hidden="true"><span class="digitar">{[...'software.'].map((c) => <span class="letra">{c}</span>)}</span></span>
           </h1>
           <div class="hero-pe">
             <p class="hero-sub">
@@ -185,6 +206,22 @@ const etapas = [
                   <p>{p.depois}</p>
                 </div>
               </div>
+              {p.telas && (
+                <figure class="notebook">
+                  <div class="notebook-tampa">
+                    <div class="notebook-tela">
+                      {p.telas.map((t, i) => (
+                        <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} width="1600" height="838" loading="lazy" decoding="async" class:list={['notebook-img', { ativa: i === 0 }]} />
+                      ))}
+                      {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
+                    </div>
+                  </div>
+                  <div class="notebook-base" aria-hidden="true"></div>
+                  <figcaption class="notebook-legenda">
+                    {p.telas.map((t, i) => <span class:list={['notebook-aba', { ativa: i === 0 }]}>{t.nome}</span>)}
+                  </figcaption>
+                </figure>
+              )}
             </article>
           ))}
           <p class="mais-cases">Novos cases chegando. Quer ver o seu aqui?
@@ -335,6 +372,18 @@ const etapas = [
   .linha { display: block; overflow: hidden; padding-bottom: .06em; }
   .linha > span { display: inline-block; }
   .hero-titulo .linha:last-child { color: var(--lavanda-clara); }
+  /* digitação: letras escondidas até o script mostrar (só com animação ligada) */
+  :global(html.anima) .digitar .letra:not(.vista) { opacity: 0; }
+  :global(.cursor-digitar) {
+    display: inline-block;
+    width: .07em;
+    height: .82em;
+    margin: 0 .03em;
+    vertical-align: -.04em;
+    background: var(--lavanda-clara);
+    animation: piscar 1s steps(1) infinite;
+  }
+  @keyframes piscar { 50% { opacity: 0; } }
   .hero-pe {
     margin-top: clamp(28px, 5vh, 56px);
     display: flex;
@@ -404,6 +453,7 @@ const etapas = [
   .servico-exemplos li::before { content: '+ '; color: var(--violeta); }
   @media (max-width: 760px) { .servico { grid-template-columns: 1fr; } }
 
+  .case + .case { margin-top: 28px; }
   .case {
     background: var(--superficie);
     border-radius: 28px;
@@ -430,6 +480,77 @@ const etapas = [
   .case-corpo p { max-width: 48ch; }
   @media (max-width: 760px) { .case-corpo { grid-template-columns: 1fr; } }
   .mais-cases { margin-top: 28px; color: var(--texto-suave); }
+
+  /* mockup: notebook com as telas do sistema passando */
+  .notebook { margin: clamp(40px, 7vh, 72px) auto 0; max-width: 920px; position: relative; z-index: 1; }
+  .notebook-tampa {
+    background: #1d1a2a;
+    border: 1px solid #34304a;
+    border-radius: 18px 18px 6px 6px;
+    padding: 2.2% 2.2% 2.6%;
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / .7), 0 0 60px -20px rgb(122 95 176 / .45);
+  }
+  .notebook-tela {
+    position: relative;
+    aspect-ratio: 1600 / 838;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #f1f1f4;
+  }
+  .notebook-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    opacity: 0;
+  }
+  .notebook-img.ativa { opacity: 1; }
+  .notebook-aviso {
+    position: absolute;
+    right: 2%;
+    bottom: 3%;
+    z-index: 1;
+    padding: .35em .8em;
+    border-radius: 999px;
+    background: rgb(20 18 30 / .82);
+    color: #fff;
+    font-size: clamp(.62rem, 1.1vw, .8rem);
+    letter-spacing: .02em;
+    backdrop-filter: blur(4px);
+  }
+  .notebook-base {
+    height: clamp(10px, 1.6vw, 18px);
+    margin: 0 -6%;
+    background: linear-gradient(#3a3550, #211e30);
+    border-radius: 0 0 22px 22px;
+    position: relative;
+  }
+  .notebook-base::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 16%;
+    height: 40%;
+    transform: translateX(-50%);
+    background: #151320;
+    border-radius: 0 0 10px 10px;
+  }
+  .notebook-legenda { display: flex; justify-content: center; gap: 22px; margin-top: 22px; font-size: .9rem; color: var(--texto-suave); }
+  .notebook-aba { transition: color .3s; position: relative; cursor: pointer; }
+  .notebook-aba:hover { color: var(--texto); }
+  .notebook-aba.ativa { color: var(--lavanda-clara); }
+  .notebook-aba.ativa::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: var(--lavanda);
+  }
   .mais-cases a { color: var(--lavanda-clara); }
 
   .etapas {
