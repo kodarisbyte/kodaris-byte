@@ -18,6 +18,7 @@ export function iniciarAnimacoes() {
   iniciarProcesso();
   iniciarServicos();
   iniciarNotebook();
+  iniciarVideos();
   iniciarMoedaHover();
   iniciarBotoesMagneticos();
 }
@@ -436,5 +437,67 @@ function iniciarNotebook() {
       scrollTrigger: { trigger: note, start: 'top 95%', end: 'top 45%', scrub: 0.6 },
     });
     gsap.fromTo(note, { y: 50 }, { y: -30, ease: 'none', scrollTrigger: { trigger: note, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
+// ===================================================================
+// Vídeos: tocam sem som quando aparecem e pausam quando saem da tela;
+// o botão liga o áudio de um vídeo por vez (e o toca mesmo com movimento reduzido)
+// ===================================================================
+
+function iniciarVideos() {
+  const figuras = gsap.utils.toArray<HTMLElement>('.celular');
+  if (!figuras.length) return;
+  const autoplay = !reduzMovimento();
+
+  const itens = figuras.flatMap((fig) => {
+    const video = fig.querySelector<HTMLVideoElement>('video');
+    const botao = fig.querySelector<HTMLButtonElement>('.celular-som');
+    const volume = fig.querySelector<HTMLInputElement>('.celular-volume');
+    return video && botao && volume ? [{ video, botao, volume, visivel: false }] : [];
+  });
+
+  const tocar = (v: HTMLVideoElement) => { v.play().catch(() => {}); };
+  const setSom = (item: (typeof itens)[number], ligado: boolean) => {
+    item.video.muted = !ligado;
+    item.volume.hidden = !ligado;
+    item.botao.setAttribute('aria-pressed', String(ligado));
+    const titulo = item.video.getAttribute('aria-label') ?? '';
+    item.botao.setAttribute('aria-label', `${ligado ? 'Desativar' : 'Ativar'} som: ${titulo}`);
+  };
+
+  const obs = new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      const item = itens.find((i) => i.video === e.target);
+      if (!item) continue;
+      item.visivel = e.isIntersecting;
+      if (!e.isIntersecting) {
+        item.video.pause();
+        setSom(item, false);
+      } else if (autoplay) {
+        tocar(item.video);
+      }
+    }
+  }, { threshold: 0.5 });
+
+  for (const item of itens) {
+    obs.observe(item.video);
+    // trilhas são altas: começa em 35% e o usuário ajusta no controle
+    item.video.volume = Number(item.volume.value);
+    item.volume.addEventListener('input', () => { item.video.volume = Number(item.volume.value); });
+    item.botao.addEventListener('click', () => {
+      const ligar = item.video.muted;
+      if (ligar) for (const outro of itens) if (outro !== item) setSom(outro, false);
+      setSom(item, ligar);
+      if (ligar) tocar(item.video);
+      else if (!autoplay) item.video.pause();
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    for (const item of itens) {
+      if (document.hidden) item.video.pause();
+      else if (item.visivel && (autoplay || !item.video.muted)) tocar(item.video);
+    }
   });
 }
