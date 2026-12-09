@@ -87,6 +87,7 @@ const etapas = [
         var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var vista = false;
         try { vista = sessionStorage.getItem('kb-intro') === '1'; } catch (e) {}
+        if (!reduz) document.documentElement.classList.add('anima');
         if (!reduz && !vista) document.documentElement.classList.add('com-intro');
       })();
     </script>
@@ -124,10 +125,10 @@ const etapas = [
         <div class="hero-aura" aria-hidden="true"></div>
         <canvas class="hero-bytes" aria-hidden="true"></canvas>
         <div class="wrap hero-in">
-          <h1 class="hero-titulo">
-            <span class="linha"><span>Transformamos</span></span>
-            <span class="linha"><span>ideias em</span></span>
-            <span class="linha"><span>software.</span></span>
+          <h1 class="hero-titulo" aria-label="Transformamos ideias em software.">
+            <span class="linha" aria-hidden="true"><span>Transformamos</span></span>
+            <span class="linha" aria-hidden="true"><span>ideias em</span></span>
+            <span class="linha" aria-hidden="true"><span class="digitar">{[...'software.'].map((c) => <span class="letra">{c}</span>)}</span></span>
           </h1>
           <div class="hero-pe">
             <p class="hero-sub">
@@ -335,6 +336,18 @@ const etapas = [
   .linha { display: block; overflow: hidden; padding-bottom: .06em; }
   .linha > span { display: inline-block; }
   .hero-titulo .linha:last-child { color: var(--lavanda-clara); }
+  /* digitação: letras escondidas até o script mostrar (só com animação ligada) */
+  :global(html.anima) .digitar .letra:not(.vista) { opacity: 0; }
+  :global(.cursor-digitar) {
+    display: inline-block;
+    width: .07em;
+    height: .82em;
+    margin: 0 .03em;
+    vertical-align: -.04em;
+    background: var(--lavanda-clara);
+    animation: piscar 1s steps(1) infinite;
+  }
+  @keyframes piscar { 50% { opacity: 0; } }
   .hero-pe {
     margin-top: clamp(28px, 5vh, 56px);
     display: flex;

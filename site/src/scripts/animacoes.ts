@@ -1,15 +1,30 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export function iniciarAnimacoes() {
+  iniciarRolagemSuave();
   iniciarBytes();
+  iniciarAura();
+  iniciarDigitacao();
+  iniciarTitulos();
   iniciarProcesso();
   iniciarServicos();
+  iniciarMoedaHover();
+  iniciarBotoesMagneticos();
+}
+
+/** Roda quando o hero aparece: depois da intro (evento kb:hero) ou logo, sem intro. */
+function quandoHeroAparecer(fn: () => void) {
+  if (document.documentElement.classList.contains('com-intro')) window.addEventListener('kb:hero', fn, { once: true });
+  else window.setTimeout(fn, 150);
 }
 
 // ===================================================================
@@ -178,12 +193,7 @@ function iniciarBytes() {
     document.addEventListener('visibilitychange', () => (document.hidden ? desligar() : inicio && ligar()));
   }
 
-  // Com a intro, monta quando o título aparece; sem ela, logo de cara.
-  if (document.documentElement.classList.contains('com-intro')) {
-    window.addEventListener('kb:hero', comecarMontagem, { once: true });
-  } else {
-    window.setTimeout(comecarMontagem, 150);
-  }
+  quandoHeroAparecer(comecarMontagem);
 }
 
 // ===================================================================
@@ -246,5 +256,132 @@ function iniciarServicos() {
       moverNome?.((x / r.width - 0.5) * 24);
     });
     linha.addEventListener('pointerleave', () => moverNome?.(0));
+  });
+}
+
+// ===================================================================
+// Rolagem suave (Lenis) ligada ao relógio do GSAP, para o ScrollTrigger acompanhar
+// ===================================================================
+
+function iniciarRolagemSuave() {
+  if (reduzMovimento()) return;
+  // âncoras: o Lenis já respeita o scroll-padding-top do CSS (altura do topo)
+  const lenis = new Lenis({ autoRaf: false, lerp: 0.1, anchors: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+// ===================================================================
+// Aura do hero segue o mouse devagar
+// ===================================================================
+
+function iniciarAura() {
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const aura = document.querySelector<HTMLElement>('.hero-aura');
+  if (!hero || !aura || !temMouse() || reduzMovimento()) return;
+  const irX = gsap.quickTo(aura, 'x', { duration: 2.2, ease: 'power3.out' });
+  const irY = gsap.quickTo(aura, 'y', { duration: 2.2, ease: 'power3.out' });
+  hero.addEventListener('pointermove', (e) => {
+    const r = aura.getBoundingClientRect();
+    // centro atual da aura sem o deslocamento já aplicado
+    const cx = r.left + r.width / 2 - Number(gsap.getProperty(aura, 'x'));
+    const cy = r.top + r.height / 2 - Number(gsap.getProperty(aura, 'y'));
+    irX((e.clientX - cx) * 0.35);
+    irY((e.clientY - cy) * 0.35);
+  });
+  hero.addEventListener('pointerleave', () => { irX(0); irY(0); });
+}
+
+// ===================================================================
+// "software." aparece letra por letra, como num terminal
+// ===================================================================
+
+function iniciarDigitacao() {
+  const alvo = document.querySelector<HTMLElement>('.digitar');
+  if (!alvo || reduzMovimento()) return;
+  const letras = Array.from(alvo.querySelectorAll<HTMLElement>('.letra'));
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor-digitar';
+  cursor.setAttribute('aria-hidden', 'true');
+
+  quandoHeroAparecer(() => {
+    const atraso = document.documentElement.classList.contains('com-intro') ? 450 : 250;
+    window.setTimeout(() => {
+      alvo.prepend(cursor);
+      letras.forEach((letra, i) => {
+        window.setTimeout(() => {
+          letra.classList.add('vista');
+          letra.after(cursor);
+          if (i === letras.length - 1) {
+            // pisca mais um pouco e some
+            window.setTimeout(() => gsap.to(cursor, { opacity: 0, duration: 0.4, onComplete: () => cursor.remove() }), 2600);
+          }
+        }, i * 85 + Math.random() * 40);
+      });
+    }, atraso);
+  });
+}
+
+// ===================================================================
+// Títulos das seções sobem palavra por palavra ao entrar na tela
+// ===================================================================
+
+function iniciarTitulos() {
+  if (reduzMovimento()) return;
+  gsap.utils.toArray<HTMLElement>('.secao-titulo, .contato-titulo').forEach((titulo) => {
+    SplitText.create(titulo, {
+      type: 'words',
+      mask: 'words',
+      autoSplit: true,
+      onSplit: (self) =>
+        gsap.from(self.words, {
+          yPercent: 110,
+          duration: 0.9,
+          ease: 'power4.out',
+          stagger: 0.06,
+          scrollTrigger: { trigger: titulo, start: 'top 88%', once: true },
+        }),
+    });
+  });
+}
+
+// ===================================================================
+// K do topo dá uma girada (moeda) quando o mouse passa
+// ===================================================================
+
+function iniciarMoedaHover() {
+  const marca = document.querySelector<HTMLElement>('.marca');
+  const moeda = document.querySelector<HTMLElement>('.marca-moeda');
+  if (!marca || !moeda || !temMouse() || reduzMovimento()) return;
+  marca.addEventListener('pointerenter', () => {
+    if (document.documentElement.classList.contains('com-intro') || gsap.isTweening(moeda)) return;
+    gsap.fromTo(
+      moeda,
+      { rotationY: 180, transformPerspective: 260 },
+      { rotationY: 540, duration: 1, ease: 'power3.out', onComplete: () => { gsap.set(moeda, { clearProps: "transform" }); } }
+    );
+  });
+}
+
+// ===================================================================
+// Botões puxam de leve na direção do cursor
+// ===================================================================
+
+function iniciarBotoesMagneticos() {
+  if (!temMouse() || reduzMovimento()) return;
+  gsap.utils.toArray<HTMLElement>('.btn').forEach((btn) => {
+    const irX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
+    const irY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const x = Number(gsap.getProperty(btn, 'x'));
+      const y = Number(gsap.getProperty(btn, 'y'));
+      irX((e.clientX - (r.left - x + r.width / 2)) * 0.3);
+      irY((e.clientY - (r.top - y + r.height / 2)) * 0.4);
+    });
+    btn.addEventListener('pointerleave', () => {
+      gsap.to(btn, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)', overwrite: true });
+    });
   });
 }
