@@ -19,6 +19,7 @@ export function iniciarAnimacoes() {
   iniciarServicos();
   iniciarNotebook();
   iniciarVideos();
+  iniciarRevelar();
   iniciarMoedaHover();
   iniciarBotoesMagneticos();
 }
@@ -203,21 +204,58 @@ function iniciarBytes() {
 // ===================================================================
 
 function iniciarProcesso() {
+  const secao = document.querySelector<HTMLElement>('#processo');
   const lista = document.querySelector<HTMLElement>('.etapas');
-  if (!lista || reduzMovimento()) return; // sem animação: o CSS já mostra tudo preenchido
+  if (!secao || !lista || reduzMovimento()) return; // sem animação: o CSS já mostra tudo preenchido
   const etapas = gsap.utils.toArray<HTMLElement>('.etapa', lista);
 
-  lista.classList.add('animada');
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: lista, start: 'top 82%', end: 'bottom 55%', scrub: 0.6 },
+  const revelar = (etapa: HTMLElement) => {
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(etapa.querySelector('.etapa-linha'), { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'none' }, 0)
+      .fromTo(etapa.querySelector('.etapa-n'), { color: '#3a3352', scale: 0.85 }, { color: '#c8b8e8', scale: 1, duration: 0.35, ease: 'power2.out' }, 0.15)
+      .fromTo(etapa.querySelectorAll('h3, p'), { opacity: 0.25, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.1 }, 0.2);
+    return tl;
+  };
+
+  const mm = gsap.matchMedia();
+
+  // Desktop: a seção fica presa e as etapas deslizam na horizontal
+  mm.add('(min-width: 1000px) and (min-height: 600px)', () => {
+    secao.classList.add('processo-horizontal');
+    lista.classList.add('animada');
+    const wrap = lista.parentElement!;
+    const distancia = () => {
+      const cs = getComputedStyle(wrap);
+      return Math.max(0, lista.scrollWidth - (wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)));
+    };
+    const mover = gsap.to(lista, {
+      x: () => -distancia(),
+      ease: 'none',
+      scrollTrigger: { trigger: secao, start: 'top top', end: () => `+=${distancia() * 1.2}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
+    });
+    etapas.forEach((etapa) => {
+      const tl = revelar(etapa);
+      ScrollTrigger.create({
+        trigger: etapa,
+        containerAnimation: mover,
+        start: 'left 92%',
+        end: 'left 40%',
+        scrub: true,
+        animation: tl,
+      });
+    });
+    return () => {
+      secao.classList.remove('processo-horizontal');
+      lista.classList.remove('animada');
+    };
   });
-  etapas.forEach((etapa, i) => {
-    const linha = etapa.querySelector('.etapa-linha');
-    const numero = etapa.querySelector('.etapa-n');
-    const textos = etapa.querySelectorAll('h3, p');
-    tl.fromTo(linha, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'none' }, i)
-      .fromTo(numero, { color: '#3a3352', scale: 0.85 }, { color: '#c8b8e8', scale: 1, duration: 0.35, ease: 'power2.out' }, i + 0.15)
-      .fromTo(textos, { opacity: 0.25, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.1 }, i + 0.2);
+
+  // Celular/telas baixas: linha do processo preenchendo na vertical, como antes
+  mm.add('(max-width: 999.98px), (max-height: 599.98px)', () => {
+    lista.classList.add('animada');
+    const tl = gsap.timeline({ scrollTrigger: { trigger: lista, start: 'top 82%', end: 'bottom 55%', scrub: 0.6 } });
+    etapas.forEach((etapa, i) => tl.add(revelar(etapa).play(), i));
+    return () => lista.classList.remove('animada');
   });
 }
 
@@ -373,8 +411,15 @@ function iniciarMoedaHover() {
 function iniciarBotoesMagneticos() {
   if (!temMouse() || reduzMovimento()) return;
   gsap.utils.toArray<HTMLElement>('.btn').forEach((btn) => {
-    const irX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
-    const irY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    // O retorno elástico usa overwrite e mata os quickTo; por isso eles são recriados
+    // a cada entrada do mouse (antes, o efeito só funcionava na primeira vez).
+    let irX: (v: number) => void = () => {};
+    let irY: (v: number) => void = () => {};
+    btn.addEventListener('pointerenter', () => {
+      gsap.killTweensOf(btn, 'x,y');
+      irX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
+      irY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    });
     btn.addEventListener('pointermove', (e) => {
       const r = btn.getBoundingClientRect();
       const x = Number(gsap.getProperty(btn, 'x'));
@@ -421,6 +466,8 @@ function iniciarNotebook() {
       aba.addEventListener('click', escolher);
       aba.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(); } });
     });
+
+    tampa.addEventListener('click', () => { pausadoAte = Date.now() + 8000; mostrar((atual + 1) % imgs.length); });
 
     if (reduzMovimento()) return;
     const ligar = () => {
@@ -484,6 +531,7 @@ function iniciarVideos() {
     obs.observe(item.video);
     // trilhas são altas: começa em 35% e o usuário ajusta no controle
     item.video.volume = Number(item.volume.value);
+    item.video.addEventListener('click', () => item.botao.click());
     item.volume.addEventListener('input', () => { item.video.volume = Number(item.volume.value); });
     item.botao.addEventListener('click', () => {
       const ligar = item.video.muted;
@@ -499,5 +547,16 @@ function iniciarVideos() {
       if (document.hidden) item.video.pause();
       else if (item.visivel && (autoplay || !item.video.muted)) tocar(item.video);
     }
+  });
+}
+
+// ===================================================================
+// Elementos .revelar sobem e aparecem ao entrar na tela (páginas de case)
+// ===================================================================
+
+function iniciarRevelar() {
+  if (reduzMovimento()) return;
+  gsap.utils.toArray<HTMLElement>('.revelar').forEach((el) => {
+    gsap.from(el, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
   });
 }

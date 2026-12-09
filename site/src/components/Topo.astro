@@ -1,0 +1,24 @@
+---
+import { media, logoK } from '../data/site';
+// `inicio` é o endereço da página inicial: '' na própria home (âncoras locais) e a base nas outras páginas
+interface Props { inicio?: string }
+const { inicio = '' } = Astro.props;
+---
+<header class="topo">
+  <div class="wrap topo-in">
+    <a class="marca" href={`${inicio}#inicio`} aria-label="Kodaris Byte, início">
+      <!-- Moeda: frente = logo da intro, verso = K. A intro gira a moeda; sem intro ela já mostra o K. -->
+      <span class="marca-moeda" aria-hidden="true">
+        <img class="marca-face marca-img" src={media('logo-mark.png')} alt="" width="44" height="44" />
+        <svg class="marca-face marca-verso" viewBox="318 241 442 539"><path d={logoK} /></svg>
+      </span>
+      <span class="marca-nome">Kodaris Byte</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href={`${inicio}#servicos`}>Serviços</a>
+      <a href={`${inicio}#projetos`}>Projetos</a>
+      <a href={`${inicio}#processo`}>Como trabalhamos</a>
+      <a class="btn btn-linha nav-cta" href={`${inicio}#contato`}>Contato</a>
+    </nav>
+  </div>
+</header>

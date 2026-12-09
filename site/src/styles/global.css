@@ -26,6 +26,13 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
 
+/* Em telas de notebook/desktop tudo fica 10% maior (equivale ao zoom de 110%):
+   textos e componentes em rem crescem junto, e a largura máxima acompanha. */
+@media (min-width: 1100px) {
+  html { font-size: 110%; }
+  :root { --max: 1364px; --header-h: 84px; }
+}
+
 body {
   margin: 0;
   background: var(--noite);

@@ -1,79 +1,8 @@
 ---
-import '../styles/global.css';
+import Base from '../layouts/Base.astro';
 import Celular from '../components/Celular.astro';
-
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const media = (f: string) => `${base}media/${f}`;
-
-// Logo "K" (vetor redesenhado de assets/brand/logo-k-original.jpeg; arquivo em public/media/logo-k.svg)
-const logoK = 'M328 314 421 251 421 456 345 532 345 558 354 558 602 308 736 308 484 553 509 553 542 520 549 520 750 724 618 724 427 527 421 527 421 697 328 770Z';
-
-// Contatos da empresa
-const email = 'kodarisbyte@gmail.com';
-const mailto = `mailto:${email}?subject=${encodeURIComponent('Projeto pelo site da Kodaris Byte')}`;
-const linkedin = 'https://www.linkedin.com/company/kodarisbyte/';
-const instagram = 'https://www.instagram.com/kodarisbyte/';
-const instagramDM = 'https://ig.me/m/kodarisbyte';
-
-// Ícones (paths SVG 24x24, preenchidos com currentColor)
-const icones = {
-  email: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.6-8-5.6ZM5.6 7 12 11.5 18.4 7H5.6Z',
-  linkedin: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4V9.5Z',
-  instagram: 'M12 2.2c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z',
-};
-
-const servicos = [
-  {
-    nome: 'Apps',
-    icone: ['M9 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z', 'M11 18h2'],
-    texto: 'Aplicativos para celular e web que a sua equipe e os seus clientes usam no dia a dia.',
-    exemplos: ['Agendamento e pedidos', 'Área do cliente', 'Apps internos para equipes de campo'],
-  },
-  {
-    nome: 'Sites',
-    icone: ['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M2 9h20', 'M5.5 6.5h.01M8 6.5h.01'],
-    texto: 'Sites rápidos, bonitos e fáceis de atualizar, feitos para trazer contato e venda.',
-    exemplos: ['Sites institucionais', 'Landing pages de campanha', 'Lojas e catálogos'],
-  },
-  {
-    nome: 'Sistemas',
-    icone: ['M12 3 21 8 12 13 3 8Z', 'M3 12l9 5 9-5', 'M3 16l9 5 9-5'],
-    texto: 'Sistemas sob medida que tiram o seu negócio das planilhas e juntam tudo num lugar só.',
-    exemplos: ['ERPs e gestão financeira', 'Controle de projetos e prazos', 'Integrações entre ferramentas'],
-    cases: 'Veja o ERP UNA e o Gestão de Seguros',
-  },
-];
-
-// Para adicionar um case, acrescente um objeto aqui.
-const projetos = [
-  {
-    nome: 'ERP UNA',
-    cliente: 'UNA Comunicação',
-    tipo: 'Sistema de gestão',
-    antes: 'A agência controlava JOBs, prazos e financeiro em planilhas separadas. A informação ficava espalhada e era difícil saber o que estava atrasado.',
-    depois: 'Um ERP feito para a rotina da agência: cada JOB com prazos, responsáveis e financeiro no mesmo lugar, e uma visão clara do que precisa de atenção.',
-    // Prints reais com dados de clientes e valores borrados (pixelados) antes de publicar.
-    telas: [
-      { src: 'una/jobs.webp', nome: 'JOBs' },
-      { src: 'una/fluxo.webp', nome: 'Fluxo de caixa' },
-      { src: 'una/abrir-job.webp', nome: 'Abrir JOB' },
-    ],
-  },
-  {
-    nome: 'Gestão de Seguros',
-    cliente: 'Corretora de seguros',
-    tipo: 'Sistema desktop',
-    antes: 'Segurados, apólices e vencimentos ficavam em planilhas. Renovações escapavam do prazo e o cálculo de prêmios e comissões era feito à mão.',
-    depois: 'Um programa para Windows que funciona offline: segurados, apólices, renovações agrupadas por urgência e financeiro com comissões e exportação para Excel.',
-    // Prints feitos com o banco de demonstração (nomes e documentos fictícios).
-    aviso: 'Dados fictícios',
-    telas: [
-      { src: 'seguros/painel.webp', nome: 'Painel' },
-      { src: 'seguros/apolices.webp', nome: 'Apólices' },
-      { src: 'seguros/renovacoes.webp', nome: 'Renovações' },
-    ],
-  },
-];
+import Notebook from '../components/Notebook.astro';
+import { base, media, email, mailto, linkedin, instagram, instagramDM, icones, projetos, servicos } from '../data/site';
 
 // Reels do Instagram (sem som por padrão; o botão liga o áudio). O manifesto fica no Contato.
 const manifesto = { arquivo: 'manifesto', titulo: 'Sua ideia ainda é só uma ideia?', link: 'https://www.instagram.com/p/Dgq-QCcxuri/' };
@@ -90,73 +19,16 @@ const etapas = [
 ];
 ---
 
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kodaris Byte | Apps, sites e sistemas sob medida</title>
-    <meta name="description" content="Transformamos ideias em software. Apps, sites e sistemas sob medida para o seu negócio. Niterói, RJ." />
-    <meta name="theme-color" content="#0b0b14" />
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-    <link rel="icon" type="image/png" sizes="64x64" href={`${base}favicon.png`} />
-    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
-    <meta property="og:title" content="Kodaris Byte" />
-    <meta property="og:description" content="Apps, sites e sistemas sob medida para o seu negócio." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(base, Astro.site).href} />
-    <!-- Redes sociais exigem endereço completo da imagem -->
-    <meta property="og:image" content={new URL(media('og-image.png'), Astro.site).href} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <!-- Marca que a intro vai rodar antes do primeiro paint (evita flash do conteúdo) -->
-    <script is:inline>
-      (function () {
-        var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var vista = false;
-        try { vista = sessionStorage.getItem('kb-intro') === '1'; } catch (e) {}
-        if (!reduz) document.documentElement.classList.add('anima');
-        if (!reduz && !vista) document.documentElement.classList.add('com-intro');
-      })();
-    </script>
-  </head>
-
-  <body>
-    <div class="intro">
-      <button class="intro-pular" type="button">Pular intro</button>
-    </div>
-    <!-- O vídeo (fundo preto) é desenhado no canvas com o preto virando transparência. -->
-    <canvas class="intro-logo" aria-hidden="true" width="900" height="900"></canvas>
-    <video class="intro-src" aria-hidden="true" muted playsinline preload="auto" src={media('logo-intro.mp4')}></video>
-
-    <div class="fundo" aria-hidden="true">
-      <div class="fundo-aurora"><span class="mancha m1"></span><span class="mancha m2"></span><span class="mancha m3"></span></div>
-      <div class="fundo-pontos"></div>
-      <canvas class="fundo-bytes"></canvas>
-      <div class="fundo-grao"></div>
-    </div>
-
-    <header class="topo">
-      <div class="wrap topo-in">
-        <a class="marca" href="#inicio" aria-label="Kodaris Byte, início">
-          <!-- Moeda: frente = logo da intro, verso = K. A intro gira a moeda; sem intro ela já mostra o K. -->
-          <span class="marca-moeda" aria-hidden="true">
-            <img class="marca-face marca-img" src={media('logo-mark.png')} alt="" width="44" height="44" />
-            <svg class="marca-face marca-verso" viewBox="318 241 442 539"><path d={logoK} /></svg>
-          </span>
-          <span class="marca-nome">Kodaris Byte</span>
-        </a>
-        <nav class="nav" aria-label="Principal">
-          <a href="#servicos">Serviços</a>
-          <a href="#projetos">Projetos</a>
-          <a href="#processo">Como trabalhamos</a>
-          <a class="btn btn-linha nav-cta" href="#contato">Contato</a>
-        </nav>
+<Base titulo="Kodaris Byte | Apps, sites e sistemas sob medida" descricao="Transformamos ideias em software. Apps, sites e sistemas sob medida para o seu negócio. Niterói, RJ." intro>
+    <Fragment slot="antes">
+      <div class="intro">
+        <button class="intro-pular" type="button">Pular intro</button>
       </div>
-    </header>
+      <!-- O vídeo (fundo preto) é desenhado no canvas com o preto virando transparência. -->
+      <canvas class="intro-logo" aria-hidden="true" width="900" height="900"></canvas>
+      <video class="intro-src" aria-hidden="true" muted playsinline preload="auto" src={media('logo-intro.mp4')}></video>
+    </Fragment>
 
-    <main id="inicio">
       <section class="hero">
         <div class="hero-aura" aria-hidden="true"></div>
         <canvas class="hero-bytes" aria-hidden="true"></canvas>
@@ -204,9 +76,22 @@ const etapas = [
         </div>
       </section>
 
+      <div class="faixa" aria-hidden="true">
+        <div class="faixa-trilho">
+          {[0, 1].map(() => (
+            <span class="faixa-copia">
+              {['Apps', 'Sites', 'Sistemas', 'Sob medida'].map((w, i) => (
+                <span class:list={['faixa-palavra', { vazada: i % 2 === 1 }]}>{w}<span class="faixa-estrela">✦</span></span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <section id="projetos" class="secao">
         <div class="wrap">
           <h2 class="secao-titulo">Projetos</h2>
+          <div class="cases">
           {projetos.map((p) => (
             <article class="case">
               <div class="case-texto">
@@ -224,25 +109,12 @@ const etapas = [
                   <p>{p.depois}</p>
                 </div>
               </div>
+              <a class="case-link" href={`${base}projetos/${p.slug}/`}>Ver o case completo <span aria-hidden="true">→</span></a>
               </div>
-              {p.telas && (
-                <figure class="notebook">
-                  <div class="notebook-tampa">
-                    <div class="notebook-tela">
-                      {p.telas.map((t, i) => (
-                        <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} width="1600" height="838" loading="lazy" decoding="async" class:list={['notebook-img', { ativa: i === 0 }]} />
-                      ))}
-                      {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
-                    </div>
-                  </div>
-                  <div class="notebook-base" aria-hidden="true"></div>
-                  <figcaption class="notebook-legenda">
-                    {p.telas.map((t, i) => <span class:list={['notebook-aba', { ativa: i === 0 }]}>{t.nome}</span>)}
-                  </figcaption>
-                </figure>
-              )}
+              <Notebook projeto={p} />
             </article>
           ))}
+          </div>
           <p class="mais-cases">Novos cases chegando. Quer ver o seu aqui?
             <a href="#contato">Fale com a gente.</a></p>
         </div>
@@ -303,483 +175,20 @@ const etapas = [
         </div>
         </div>
       </section>
-    </main>
-
-    <footer class="rodape">
-      <div class="wrap rodape-in">
-        <span>© {new Date().getFullYear()} Kodaris Byte · Niterói, RJ</span>
-        <nav class="rodape-links" aria-label="Contatos">
-          <a href={mailto}>{email}</a>
-          <a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
-          <a href={instagram} target="_blank" rel="noopener">Instagram</a>
-        </nav>
-      </div>
-    </footer>
 
     <script>
-      import { iniciarIntro } from '../scripts/intro';
-      import { iniciarAnimacoes } from '../scripts/animacoes';
-      import { iniciarFundo } from '../scripts/fundo';
-      iniciarIntro();
-      iniciarAnimacoes();
-      iniciarFundo();
+      // Carrega os scripts só depois que a página nova aparece: código rodando antes
+      // disso cancela a transição entre páginas (@view-transition).
+      (window as unknown as { kbRevelada: Promise<void> }).kbRevelada.then(async () => {
+        const { iniciarIntro } = await import('../scripts/intro');
+        const { iniciarAnimacoes } = await import('../scripts/animacoes');
+        const { iniciarFundo } = await import('../scripts/fundo');
+        const { iniciarEfeitos } = await import('../scripts/efeitos');
+        iniciarIntro();
+        iniciarAnimacoes();
+        iniciarFundo();
+        iniciarEfeitos();
+      });
     </script>
-  </body>
-</html>
+</Base>
 
-<style>
-  /* ---------- topo ---------- */
-  /* ---------- fundo: granulação, pontos, aurora e bytes (fundo.ts) ---------- */
-  main, .rodape { position: relative; z-index: 1; }
-  .fundo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .fundo > * { position: absolute; inset: 0; }
-  .fundo-bytes { width: 100%; height: 100%; }
-  .mancha {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 55vmax;
-    aspect-ratio: 1;
-    margin: -27.5vmax 0 0 -27.5vmax;
-    border-radius: 50%;
-    filter: blur(60px);
-    will-change: transform;
-  }
-  .m1 { background: radial-gradient(circle, rgb(122 95 176 / .32), transparent 65%); }
-  .m2 { background: radial-gradient(circle, rgb(90 70 190 / .24), transparent 65%); }
-  .m3 { background: radial-gradient(circle, rgb(200 160 255 / .16), transparent 65%); }
-  .fundo-pontos {
-    background-image: radial-gradient(rgb(200 184 232 / .16) 1px, transparent 1.4px);
-    background-size: 26px 26px;
-    -webkit-mask-image: radial-gradient(40vmax 30vmax at 85% 15%, #000, transparent 70%), radial-gradient(35vmax 30vmax at 10% 75%, #000, transparent 70%);
-    mask-image: radial-gradient(40vmax 30vmax at 85% 15%, #000, transparent 70%), radial-gradient(35vmax 30vmax at 10% 75%, #000, transparent 70%);
-  }
-  .fundo-grao {
-    opacity: .07;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .topo {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 20;
-    height: var(--header-h);
-    background: color-mix(in srgb, var(--noite) 82%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid color-mix(in srgb, var(--linha) 60%, transparent);
-  }
-  .topo-in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-  .marca-moeda {
-    position: relative;
-    width: 44px;
-    height: 44px;
-    flex: none;
-    transform-style: preserve-3d;
-    transform: rotateY(180deg); /* sem intro: já mostra o K */
-  }
-  :global(html.com-intro) .marca-moeda { transform: none; }
-  .marca-face {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-  .marca-verso {
-    transform: rotateY(180deg);
-    fill: #aa88dd;
-    filter: drop-shadow(0 0 6px rgba(170, 136, 221, .35));
-  }
-  .marca-nome {
-    font-family: var(--f-display);
-    font-weight: 400;
-    font-size: .95rem;
-    letter-spacing: .14em;
-    color: var(--lavanda-clara);
-  }
-  .nav { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 32px); font-size: .95rem; }
-  .nav a:not(.btn) { text-decoration: none; color: var(--texto-suave); transition: color .2s; }
-  .nav a:not(.btn):hover { color: var(--texto); }
-  .nav-cta { padding: .6em 1.1em; }
-  @media (max-width: 760px) {
-    .nav a:not(.btn) { display: none; }
-    .marca-nome { font-size: .8rem; }
-  }
-
-  /* ---------- hero ---------- */
-  .hero {
-    position: relative;
-    min-height: 100svh;
-    display: flex;
-    align-items: flex-end;
-    padding: calc(var(--header-h) + 48px) 0 clamp(48px, 9vh, 96px);
-    overflow: hidden;
-  }
-  .hero-aura {
-    position: absolute;
-    width: min(90vmin, 900px);
-    aspect-ratio: 1;
-    right: -18vmin;
-    top: 8vh;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(122 95 176 / .38), rgb(72 56 104 / .16) 45%, transparent 70%);
-    pointer-events: none;
-  }
-  .hero-bytes { position: absolute; inset: 0; pointer-events: none; }
-  @media (max-width: 760px) { .hero-bytes { opacity: .5; } }
-  .hero-in { position: relative; }
-  .hero-titulo {
-    font-weight: 300;
-    font-size: clamp(2.2rem, 7.4vw, 7rem);
-    line-height: .98;
-    letter-spacing: -.035em;
-    color: var(--texto);
-  }
-  .linha { display: block; overflow: hidden; padding-bottom: .06em; }
-  .linha > span { display: inline-block; }
-  .hero-titulo .linha:last-child { color: var(--lavanda-clara); }
-  /* digitação: letras escondidas até o script mostrar (só com animação ligada) */
-  :global(html.anima) .digitar .letra:not(.vista) { opacity: 0; }
-  :global(.cursor-digitar) {
-    display: inline-block;
-    width: .07em;
-    height: .82em;
-    margin: 0 .03em;
-    vertical-align: -.04em;
-    background: var(--lavanda-clara);
-    animation: piscar 1s steps(1) infinite;
-  }
-  @keyframes piscar { 50% { opacity: 0; } }
-  .hero-pe {
-    margin-top: clamp(28px, 5vh, 48px);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 28px;
-  }
-  .hero-sub { max-width: 46ch; color: var(--texto-suave); font-size: 1.125rem; }
-  .hero-acoes { display: flex; flex-wrap: wrap; gap: 12px; }
-
-  /* ---------- vídeos (celulares) ---------- */
-  .videos-intro { color: var(--texto-suave); margin: calc(-1 * clamp(16px, 4vh, 40px)) 0 clamp(32px, 6vh, 56px); }
-  .videos-intro a { color: var(--lavanda-clara); }
-  .videos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 260px));
-    justify-content: center;
-    gap: clamp(24px, 5vw, 64px);
-  }
-  @media (max-width: 760px) {
-    .videos {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: 68%;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-    }
-    .videos::-webkit-scrollbar { display: none; }
-    .videos > :global(.celular) { scroll-snap-align: center; }
-  }
-
-  /* ---------- seções ---------- */
-  .secao { padding: clamp(72px, 12vh, 140px) 0; border-top: 1px solid var(--linha); }
-  .secao-titulo {
-    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
-    font-weight: 400;
-    letter-spacing: -.01em;
-    margin-bottom: clamp(32px, 6vh, 64px);
-    color: var(--lavanda-clara);
-  }
-
-  .servicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .servico {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    padding: clamp(24px, 3vw, 36px);
-    border: 1px solid var(--linha);
-    border-radius: 24px;
-    overflow: hidden;
-    transition: border-color .3s;
-  }
-  .servico:hover { border-color: rgb(122 95 176 / .5); }
-  /* brilho que segue o cursor (posição em --mx/--my, pelo script) */
-  .servico::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(122 95 176 / .16), transparent 65%);
-    opacity: 0;
-    transition: opacity .4s;
-    pointer-events: none;
-  }
-  .servico:hover::before { opacity: 1; }
-  .servico > * { position: relative; }
-  .servico-cabeca { display: flex; flex-direction: column; gap: 18px; }
-  .servico-icone {
-    width: clamp(32px, 3.4vw, 44px);
-    height: auto;
-    fill: none;
-    stroke: var(--lavanda);
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: stroke .3s, transform .4s cubic-bezier(.2, .8, .2, 1);
-  }
-  .servico:hover .servico-icone { stroke: var(--lavanda-clara); transform: translateY(-4px) rotate(-6deg); }
-  .servico-nome {
-    font-size: clamp(2.2rem, 4vw, 3.4rem);
-    font-weight: 200;
-    line-height: 1;
-    letter-spacing: -.03em;
-    transition: color .3s, font-weight .3s;
-  }
-  .servico:hover .servico-nome { color: var(--lavanda-clara); font-weight: 400; }
-  .servico-corpo { display: flex; flex-direction: column; flex: 1; }
-  .servico-exemplos { margin: 16px 0 0; padding: 0; list-style: none; color: var(--texto-suave); display: flex; flex-direction: column; gap: 6px; }
-  .servico-cases { margin-top: auto; padding-top: 20px; color: var(--lavanda-clara); text-decoration: none; font-weight: 500; }
-  .servico-cases:hover { text-decoration: underline; }
-  .servico-exemplos li::before { content: '+ '; color: var(--violeta); }
-  @media (max-width: 900px) { .servicos { grid-template-columns: 1fr; } }
-
-  .case + .case { margin-top: 28px; }
-  .case {
-    background: var(--superficie);
-    border-radius: 28px;
-    padding: clamp(24px, 4vw, 56px);
-    position: relative;
-    overflow: hidden;
-  }
-  .case::after {
-    content: '';
-    position: absolute;
-    width: 420px;
-    aspect-ratio: 1;
-    right: -140px;
-    top: -160px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(122 95 176 / .35), transparent 65%);
-    pointer-events: none;
-  }
-  .case {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(28px, 4vw, 56px);
-    align-items: center;
-  }
-  .case > * { position: relative; z-index: 1; }
-  .case:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .case:nth-of-type(even) .case-texto { order: 2; }
-  .case-topo { margin-bottom: clamp(24px, 4vh, 36px); }
-  .case-nome { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
-  .case-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--texto-suave); font-size: .95rem; }
-  .case-meta span { padding: .3em .8em; border-radius: 999px; background: rgb(122 95 176 / .18); color: var(--lavanda-clara); }
-  .case-corpo { display: grid; gap: 22px; }
-  .case-corpo h4 { margin: 0 0 8px; font: 500 1rem var(--f-texto); color: var(--lavanda); }
-  .case-corpo p { max-width: 48ch; }
-  @media (max-width: 1000px) {
-    .case, .case:nth-of-type(even) { grid-template-columns: 1fr; }
-    .case:nth-of-type(even) .case-texto { order: 0; }
-  }
-  .mais-cases { margin-top: 28px; color: var(--texto-suave); }
-
-  /* mockup: notebook com as telas do sistema passando */
-  .notebook { margin: 0; width: 100%; position: relative; z-index: 1; }
-  .notebook-tampa {
-    background: #1d1a2a;
-    border: 1px solid #34304a;
-    border-radius: 18px 18px 6px 6px;
-    padding: 2.2% 2.2% 2.6%;
-    box-shadow: 0 40px 80px -30px rgb(0 0 0 / .7), 0 0 60px -20px rgb(122 95 176 / .45);
-  }
-  .notebook-tela {
-    position: relative;
-    aspect-ratio: 1600 / 838;
-    border-radius: 4px;
-    overflow: hidden;
-    background: #f1f1f4;
-  }
-  .notebook-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top left;
-    opacity: 0;
-  }
-  .notebook-img.ativa { opacity: 1; }
-  .notebook-aviso {
-    position: absolute;
-    right: 2%;
-    bottom: 3%;
-    z-index: 1;
-    padding: .35em .8em;
-    border-radius: 999px;
-    background: rgb(20 18 30 / .82);
-    color: #fff;
-    font-size: clamp(.62rem, 1.1vw, .8rem);
-    letter-spacing: .02em;
-    backdrop-filter: blur(4px);
-  }
-  .notebook-base {
-    height: clamp(10px, 1.6vw, 18px);
-    margin: 0 -6%;
-    background: linear-gradient(#3a3550, #211e30);
-    border-radius: 0 0 22px 22px;
-    position: relative;
-  }
-  .notebook-base::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 0;
-    width: 16%;
-    height: 40%;
-    transform: translateX(-50%);
-    background: #151320;
-    border-radius: 0 0 10px 10px;
-  }
-  .notebook-legenda { display: flex; justify-content: center; gap: 22px; margin-top: 22px; font-size: .9rem; color: var(--texto-suave); }
-  .notebook-aba { transition: color .3s; position: relative; cursor: pointer; }
-  .notebook-aba:hover { color: var(--texto); }
-  .notebook-aba.ativa { color: var(--lavanda-clara); }
-  .notebook-aba.ativa::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 1px;
-    background: var(--lavanda);
-  }
-  .mais-cases a { color: var(--lavanda-clara); }
-
-  .etapas {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px;
-  }
-  .etapa { position: relative; border-top: 1px solid var(--linha); padding-top: 20px; }
-  /* linha preenchida (sem JS ou com "reduzir movimento" fica cheia) */
-  .etapa-linha {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -1px;
-    height: 2px;
-    background: linear-gradient(90deg, var(--violeta), var(--lavanda-clara));
-    transform-origin: left center;
-  }
-  .etapa-n { transform-origin: left bottom; }
-  .etapa-n { font: 300 2.4rem/1 var(--f-display); color: var(--violeta); display: block; margin-bottom: 20px; }
-  .etapa h3 { font-size: 1.1rem; font-weight: 400; margin-bottom: 10px; }
-  .etapa p { color: var(--texto-suave); font-size: 1rem; }
-  @media (max-width: 960px) { .etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .etapas { grid-template-columns: 1fr; } }
-
-  .contato { padding: clamp(72px, 12vh, 140px) 0; border-top: 1px solid var(--linha); }
-  .contato-in {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
-    align-items: center;
-    gap: clamp(32px, 6vw, 96px);
-    padding: clamp(32px, 6vw, 80px);
-    border-radius: 32px;
-    background:
-      radial-gradient(600px circle at 85% 20%, rgb(150 110 230 / .45), transparent 60%),
-      linear-gradient(135deg, #2a1d4a, #1a1430 60%, #120f22);
-    border: 1px solid rgb(150 110 230 / .3);
-  }
-  @media (max-width: 860px) {
-    .contato-in { grid-template-columns: 1fr; }
-    .contato-in > :global(.contato-celular) { max-width: 240px; justify-self: center; }
-  }
-  .contato-titulo {
-    font-size: clamp(2rem, 6vw, 4.8rem);
-    font-weight: 300;
-    line-height: 1.05;
-    letter-spacing: -.03em;
-    max-width: 14ch;
-  }
-  .contato-sub { margin: 24px 0 36px; color: var(--texto-suave); max-width: 50ch; font-size: 1.125rem; }
-
-  .rodape { border-top: 1px solid var(--linha); padding: 28px 0; color: var(--texto-suave); font-size: .9rem; }
-  .rodape-in { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .rodape-links { display: flex; gap: 20px; flex-wrap: wrap; }
-  .rodape-links a { color: var(--texto-suave); text-decoration: none; transition: color .2s; }
-  .rodape-links a:hover { color: var(--texto); }
-
-  .ico { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
-  .contato-email { margin-top: 28px; color: var(--texto-suave); }
-  .contato-email a { color: var(--lavanda-clara); text-underline-offset: 3px; }
-
-  /* ---------- intro ---------- */
-  .intro { display: none; }
-  :global(html.com-intro) .intro {
-    display: grid;
-    place-items: center;
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: var(--noite);
-  }
-  .intro-logo,
-  .intro-src { display: none; }
-  :global(html.com-intro) .intro-logo {
-    display: block;
-    z-index: 51;
-    position: fixed;
-    width: min(78vmin, 640px);
-    height: auto;
-    aspect-ratio: 1;
-    pointer-events: none;
-    will-change: transform;
-  }
-  /* o vídeo precisa estar "visível" para o navegador decodificar; fica fora da tela */
-  :global(html.com-intro) .intro-src {
-    display: block;
-    position: fixed;
-    left: -10px;
-    top: -10px;
-    width: 2px;
-    height: 2px;
-    opacity: 0;
-    pointer-events: none;
-  }
-  /* sem WebGL: usa o próprio vídeo com blend (plano B) */
-  :global(html.com-intro) .intro-src.plano-b {
-    left: auto;
-    top: auto;
-    z-index: 51;
-    width: min(78vmin, 640px);
-    height: auto;
-    aspect-ratio: 1;
-    opacity: 1;
-    mix-blend-mode: screen;
-  }
-  .intro-pular {
-    position: fixed;
-    right: var(--gutter);
-    bottom: 24px;
-    background: none;
-    border: 1px solid var(--linha);
-    color: var(--texto-suave);
-    border-radius: 999px;
-    padding: .55em 1.1em;
-    font: 500 .9rem var(--f-texto);
-    cursor: pointer;
-  }
-  .intro-pular:hover { color: var(--texto); border-color: var(--lavanda); }
-  /* conteúdo começa escondido enquanto a intro roda */
-  :global(html.com-intro) .topo > .wrap > *,
-  :global(html.com-intro) .hero-pe,
-  :global(html.com-intro) .hero-aura { opacity: 0; }
-  :global(html.com-intro) .linha > span { transform: translateY(105%); }
-</style>

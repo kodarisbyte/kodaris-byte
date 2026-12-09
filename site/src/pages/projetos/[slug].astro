@@ -1,0 +1,141 @@
+---
+// Página de cada case: /projetos/<slug>/ (dados em src/data/site.ts)
+import Base from '../../layouts/Base.astro';
+import Notebook from '../../components/Notebook.astro';
+import { base, media, mailto, instagramDM, icones, projetos, telasExtras, type Projeto } from '../../data/site';
+
+export function getStaticPaths() {
+  return projetos.map((projeto, i) => ({
+    params: { slug: projeto.slug },
+    props: { projeto, proximo: projetos[(i + 1) % projetos.length] },
+  }));
+}
+
+interface Props { projeto: Projeto; proximo: Projeto }
+const { projeto: p, proximo } = Astro.props;
+const telas = [...p.telas.map((t) => ({ ...t, src: t.grande ?? t.src })), ...(telasExtras[p.slug] ?? [])];
+---
+
+<Base titulo={`${p.nome} | Kodaris Byte`} descricao={`${p.tipo} para ${p.cliente}. ${p.depois}`} caminho={`projetos/${p.slug}/`}>
+  <section class="cp-hero">
+    <div class="wrap">
+      <a class="cp-voltar" href={`${base}#projetos`}><span aria-hidden="true">←</span> Todos os projetos</a>
+      <p class="case-meta"><span>{p.tipo}</span> {p.cliente}</p>
+      <h1 class="cp-titulo">{p.nome}</h1>
+      <p class="cp-resumo">{p.depois}</p>
+      <Notebook projeto={p} grande />
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="wrap cp-antes-depois">
+      <div class="revelar">
+        <h2 class="cp-rotulo">O problema</h2>
+        <p>{p.antes}</p>
+      </div>
+      <div class="revelar">
+        <h2 class="cp-rotulo">A solução</h2>
+        <p>{p.depois}</p>
+      </div>
+    </div>
+  </section>
+
+  {p.resultados && (
+    <section class="secao">
+      <div class="wrap cp-resultados">
+        {p.resultados.map((r) => (
+          <div class="revelar"><strong>{r.numero}</strong><span>{r.texto}</span></div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="secao">
+    <div class="wrap">
+      <h2 class="secao-titulo">O que o sistema faz</h2>
+      <ul class="cp-modulos">
+        {p.modulos.map((m, i) => (
+          <li class="revelar">
+            <span class="cp-modulo-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{m.nome}</h3>
+            <p>{m.texto}</p>
+          </li>
+        ))}
+      </ul>
+      {p.tecnico && (
+        <ul class="cp-tecnico revelar">
+          {p.tecnico.map((t) => <li>{t}</li>)}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="wrap">
+      <h2 class="secao-titulo">As telas</h2>
+      <div class="cp-telas">
+        {telas.map((t) => (
+          <figure class="cp-tela revelar">
+            <div class="cp-janela">
+              <div class="cp-janela-barra" aria-hidden="true"><i></i><i></i><i></i></div>
+              <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} loading="lazy" decoding="async" />
+              {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
+            </div>
+            <figcaption>{t.nome}</figcaption>
+          </figure>
+        ))}
+      </div>
+      {p.nota && <p class="cp-nota">{p.nota}</p>}
+    </div>
+  </section>
+
+  {p.depoimento && (
+    <section class="secao">
+      <div class="wrap">
+        <blockquote class="cp-depoimento revelar">
+          <p>“{p.depoimento.texto}”</p>
+          <cite>{p.depoimento.autor}</cite>
+        </blockquote>
+      </div>
+    </section>
+  )}
+
+  <section class="secao">
+    <div class="wrap cp-fim">
+      <div class="contato-in">
+        <div class="contato-texto">
+          <h2 class="contato-titulo">Quer um sistema feito para o seu negócio?</h2>
+          <p class="contato-sub">Conte o que você precisa. Respondemos com os próximos passos e uma estimativa.</p>
+          <div class="hero-acoes">
+            <a class="btn btn-primario" href={mailto}>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.email} /></svg>
+              Enviar e-mail
+            </a>
+            <a class="btn btn-linha" href={instagramDM} target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.instagram} /></svg>
+              Direct no Instagram
+            </a>
+          </div>
+        </div>
+        <a class="cp-proximo" href={`${base}projetos/${proximo.slug}/`}>
+          <span class="cp-proximo-rotulo">Próximo case</span>
+          <span class="cp-proximo-nome">{proximo.nome}</span>
+          <span class="cp-proximo-tipo">{proximo.tipo} · {proximo.cliente} <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Carrega os scripts só depois que a página nova aparece: código rodando antes
+    // disso cancela a transição entre páginas (@view-transition).
+    (window as unknown as { kbRevelada: Promise<void> }).kbRevelada.then(async () => {
+      const { iniciarAnimacoes } = await import('../../scripts/animacoes');
+      const { iniciarFundo } = await import('../../scripts/fundo');
+      const { iniciarEfeitos } = await import('../../scripts/efeitos');
+      iniciarAnimacoes();
+      iniciarFundo();
+      iniciarEfeitos();
+    });
+  </script>
+</Base>

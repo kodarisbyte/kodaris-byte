@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import '../styles/site.css';
+import Topo from '../components/Topo.astro';
+import Rodape from '../components/Rodape.astro';
+import { base, media } from '../data/site';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  /** só a página inicial tem a intro animada */
+  intro?: boolean;
+  /** caminho da página a partir da base, ex.: 'projetos/erp-una/' */
+  caminho?: string;
+}
+const { titulo, descricao, intro = false, caminho = '' } = Astro.props;
+const inicio = intro ? '' : base;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Transição entre páginas: fica inline para valer antes de qualquer CSS carregar -->
+    <style is:inline>@view-transition { navigation: auto; }</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content="#0b0b14" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/png" sizes="64x64" href={`${base}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(base + caminho, Astro.site).href} />
+    <!-- Redes sociais exigem endereço completo da imagem -->
+    <meta property="og:image" content={new URL(media('og-image.png'), Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Marca antes do primeiro paint: animações ligadas e (só na home) se a intro vai rodar -->
+    <script is:inline define:vars={{ intro }}>
+      (function () {
+        var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var vista = false;
+        try { vista = sessionStorage.getItem('kb-intro') === '1'; } catch (e) {}
+        if (!reduz) document.documentElement.classList.add('anima');
+        if (intro && !reduz && !vista) document.documentElement.classList.add('com-intro');
+      })();
+      // Os scripts das páginas só começam depois que a página nova aparece:
+      // mexer no DOM antes disso cancela a transição entre páginas (@view-transition).
+      window.kbRevelada = new Promise(function (pronto) {
+        if (!('onpagereveal' in window)) return pronto();
+        addEventListener('pagereveal', function (e) {
+          if (e.viewTransition) e.viewTransition.finished.then(pronto, pronto);
+          else pronto();
+        }, { once: true });
+      });
+    </script>
+  </head>
+
+  <body>
+    <slot name="antes" />
+
+    <div class="fundo" aria-hidden="true">
+      <div class="fundo-aurora"><span class="mancha m1"></span><span class="mancha m2"></span><span class="mancha m3"></span></div>
+      <div class="fundo-pontos"></div>
+      <canvas class="fundo-bytes"></canvas>
+      <div class="fundo-grao"></div>
+    </div>
+
+    <Topo inicio={inicio} />
+
+    <main id="inicio">
+      <slot />
+    </main>
+
+    <Rodape />
+  </body>
+</html>
