@@ -1,0 +1,128 @@
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+export const media = (f: string) => `${base}media/${f}`;
+
+// Logo "K" (vetor redesenhado de assets/brand/logo-k-original.jpeg; arquivo em public/media/logo-k.svg)
+export const logoK = 'M328 314 421 251 421 456 345 532 345 558 354 558 602 308 736 308 484 553 509 553 542 520 549 520 750 724 618 724 427 527 421 527 421 697 328 770Z';
+
+// Contatos da empresa
+export const email = 'kodarisbyte@gmail.com';
+export const mailto = `mailto:${email}?subject=${encodeURIComponent('Projeto pelo site da Kodaris Byte')}`;
+export const linkedin = 'https://www.linkedin.com/company/kodarisbyte/';
+export const instagram = 'https://www.instagram.com/kodarisbyte/';
+export const instagramDM = 'https://ig.me/m/kodarisbyte';
+
+// Ícones (paths SVG 24x24, preenchidos com currentColor)
+export const icones = {
+  email: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.6-8-5.6ZM5.6 7 12 11.5 18.4 7H5.6Z',
+  linkedin: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4V9.5Z',
+  instagram: 'M12 2.2c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z',
+};
+
+export const servicos = [
+  {
+    nome: 'Apps',
+    icone: ['M9 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z', 'M11 18h2'],
+    texto: 'Aplicativos para celular e web que a sua equipe e os seus clientes usam no dia a dia.',
+    exemplos: ['Agendamento e pedidos', 'Área do cliente', 'Apps internos para equipes de campo'],
+  },
+  {
+    nome: 'Sites',
+    icone: ['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M2 9h20', 'M5.5 6.5h.01M8 6.5h.01'],
+    texto: 'Sites rápidos, bonitos e fáceis de atualizar, feitos para trazer contato e venda.',
+    exemplos: ['Sites institucionais', 'Landing pages de campanha', 'Lojas e catálogos'],
+  },
+  {
+    nome: 'Sistemas',
+    icone: ['M12 3 21 8 12 13 3 8Z', 'M3 12l9 5 9-5', 'M3 16l9 5 9-5'],
+    texto: 'Sistemas sob medida que tiram o seu negócio das planilhas e juntam tudo num lugar só.',
+    exemplos: ['ERPs e gestão financeira', 'Controle de projetos e prazos', 'Integrações entre ferramentas'],
+    cases: 'Veja o ERP UNA e o Gestão de Seguros',
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Cases. Cada um vira um card na página inicial e uma página em /projetos/<slug>/.
+// Escreva só o que é verdade sobre o projeto: resultados e depoimento entram
+// quando o cliente fornecer (campos opcionais `resultados` e `depoimento`).
+// ---------------------------------------------------------------------------
+
+export interface Tela { src: string; nome: string; grande?: string }
+export interface Projeto {
+  slug: string;
+  nome: string;
+  cliente: string;
+  tipo: string;
+  antes: string;
+  depois: string;
+  aviso?: string;
+  nota?: string;
+  telas: Tela[];
+  modulos: { nome: string; texto: string }[];
+  tecnico?: string[];
+  resultados?: { numero: string; texto: string }[];
+  depoimento?: { texto: string; autor: string };
+}
+
+export const projetos: Projeto[] = [
+  {
+    slug: 'erp-una',
+    nome: 'ERP UNA',
+    cliente: 'UNA Comunicação',
+    tipo: 'Sistema de gestão',
+    antes: 'A agência controlava JOBs, prazos e financeiro em planilhas separadas. A informação ficava espalhada e era difícil saber o que estava atrasado.',
+    depois: 'Um ERP feito para a rotina da agência: cada JOB com prazos, responsáveis e financeiro no mesmo lugar, e uma visão clara do que precisa de atenção.',
+    // Prints reais com dados de clientes e valores borrados (pixelados) antes de publicar.
+    nota: 'Nomes de clientes, descrições e valores foram borrados para proteger os dados da agência.',
+    telas: [
+      { src: 'una/jobs.webp', nome: 'JOBs' },
+      { src: 'una/fluxo.webp', nome: 'Fluxo de caixa' },
+      { src: 'una/abrir-job.webp', nome: 'Abrir JOB' },
+    ],
+    modulos: [
+      { nome: 'JOBs', texto: 'O centro do sistema. Cada JOB tem código, cliente, prioridade, status, prazo e valor, com busca e filtros por status, prioridade, responsável e cliente.' },
+      { nome: 'Clientes, fornecedores e prestadores', texto: 'Cadastros de quem a agência atende e de quem ela contrata, ligados aos JOBs e ao financeiro.' },
+      { nome: 'Contas a receber e a pagar', texto: 'Lançamentos do dia a dia, ligados aos JOBs e aos clientes.' },
+      { nome: 'Fluxo de caixa', texto: 'Total recebido, gasto e saldo do período, receitas x despesas e a distribuição por cliente e por categoria.' },
+      { nome: 'Relatórios', texto: 'DRE e outras visões para a diretoria acompanhar o resultado.' },
+      { nome: 'Usuários e auditoria', texto: 'Cada pessoa com o seu acesso e um registro do que foi alterado e por quem.' },
+    ],
+  },
+  {
+    slug: 'gestao-de-seguros',
+    nome: 'Gestão de Seguros',
+    cliente: 'Corretora de seguros',
+    tipo: 'Sistema desktop',
+    antes: 'Segurados, apólices e vencimentos ficavam em planilhas. Renovações escapavam do prazo e o cálculo de prêmios e comissões era feito à mão.',
+    depois: 'Um programa para Windows que funciona offline: segurados, apólices, renovações agrupadas por urgência e financeiro com comissões e exportação para Excel.',
+    // Prints feitos com o banco de demonstração (nomes e documentos fictícios).
+    aviso: 'Dados fictícios',
+    nota: 'As telas usam o banco de demonstração: nomes, CPFs e valores são fictícios.',
+    telas: [
+      { src: 'seguros/painel.webp', nome: 'Painel', grande: 'seguros/tela/painel.webp' },
+      { src: 'seguros/apolices.webp', nome: 'Apólices', grande: 'seguros/tela/apolices.webp' },
+      { src: 'seguros/renovacoes.webp', nome: 'Renovações', grande: 'seguros/tela/renovacoes.webp' },
+    ],
+    modulos: [
+      { nome: 'Painel', texto: 'Quantas apólices estão ativas, quanto há em prêmios e comissões, e uma linha do tempo com a vigência de cada apólice e o que vence nos próximos 30 dias.' },
+      { nome: 'Segurados', texto: 'Dados de contato de cada cliente e todas as apólices dele num só lugar.' },
+      { nome: 'Apólices', texto: 'Busca por número, segurado, CPF/CNPJ, seguradora ou bem segurado (placa, endereço), com o status e a vigência de cada uma.' },
+      { nome: 'Renovações', texto: 'Apólices agrupadas por urgência: vencidas, até 7 dias, de 8 a 30 e de 31 a 90 dias, com o botão de renovar em cada uma.' },
+      { nome: 'Financeiro', texto: 'Prêmios e comissões por período, comissão por mês e participação de cada cliente, com exportação para Excel.' },
+      { nome: 'Tipos de seguro', texto: 'Automóvel, residencial, vida, saúde, viagem, empresarial e os que a corretora quiser cadastrar.' },
+    ],
+    tecnico: [
+      'Funciona sem internet: os dados ficam num banco SQLite no próprio computador.',
+      'Instalador para Windows 10 e 11; atualizar por cima mantém todos os dados.',
+      'Backup simples: basta copiar um arquivo.',
+    ],
+  },
+];
+
+// Telas extras que só aparecem na página do case (além das do notebook)
+export const telasExtras: Record<string, Tela[]> = {
+  'gestao-de-seguros': [
+    { src: 'seguros/tela/segurados.webp', nome: 'Segurados' },
+    { src: 'seguros/tela/financeiro.webp', nome: 'Financeiro' },
+    { src: 'seguros/tela/nova-apolice.webp', nome: 'Nova apólice' },
+  ],
+};

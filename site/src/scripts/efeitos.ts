@@ -4,51 +4,30 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 // ===================================================================
-// Efeitos EM TESTE: ?efeitos=pilha,faixa,rodape,cursor
-// Sem o parâmetro nada muda. Uma barra no rodapé liga/desliga cada um
-// (recarrega a página, porque pilha e faixa mexem no layout).
+// Efeitos: cases empilhados, faixa gigante, rodapé com a marca e cursor.
+// Cada um só age se o elemento existir na página.
 // ===================================================================
-
-const EFEITOS = [
-  { id: 'pilha', nome: '1 · Cases empilhados' },
-  { id: 'faixa', nome: '2 · Faixa' },
-  { id: 'rodape', nome: '3 · Rodapé' },
-  { id: 'cursor', nome: '4 · Cursor' },
-] as const;
-type Efeito = (typeof EFEITOS)[number]['id'];
 
 const reduz = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 export function iniciarEfeitos() {
-  const param = new URLSearchParams(location.search).get('efeitos');
-  if (param === null) return;
-  const ligados = new Set(param.split(',').filter((e): e is Efeito => EFEITOS.some((x) => x.id === e)));
   const html = document.documentElement;
-  for (const e of ligados) html.classList.add(`efeito-${e}`);
-
-  if (ligados.has('pilha')) iniciarPilha();
-  if (ligados.has('faixa')) iniciarFaixa();
-  if (ligados.has('rodape')) iniciarRodape();
-  if (ligados.has('cursor')) iniciarCursor();
+  for (const e of ['pilha', 'faixa', 'rodape', 'cursor']) html.classList.add(`efeito-${e}`);
+  iniciarPilha();
+  iniciarFaixa();
+  iniciarRodape();
+  iniciarCursor();
+  ScrollTrigger.sort(); // o pin do "Como trabalhamos" desloca o que vem depois
   ScrollTrigger.refresh();
+  irParaAncora();
+}
 
-  // barra de teste
-  const barra = document.createElement('div');
-  barra.className = 'teste-barra';
-  barra.innerHTML = '<span>Efeitos</span>' + EFEITOS.map((e) => `<button type="button" data-id="${e.id}" aria-pressed="${ligados.has(e.id)}">${e.nome}</button>`).join('');
-  barra.addEventListener('click', (ev) => {
-    const id = (ev.target as HTMLElement).closest('button')?.dataset.id as Efeito | undefined;
-    if (!id) return;
-    if (ligados.has(id)) ligados.delete(id); else ligados.add(id);
-    const url = new URL(location.href);
-    url.searchParams.set('efeitos', [...ligados].join(','));
-    sessionStorage.setItem('kb-rolagem', String(window.scrollY));
-    location.href = url.toString();
-  });
-  document.body.append(barra);
-  const antes = sessionStorage.getItem('kb-rolagem');
-  if (antes) { sessionStorage.removeItem('kb-rolagem'); requestAnimationFrame(() => window.scrollTo(0, Number(antes))); }
+// Chegando de outra página com #âncora (ex.: "Todos os projetos"): o navegador pula antes
+// das animações montarem a página, então a posição é corrigida depois do refresh.
+function irParaAncora() {
+  const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ behavior: 'instant' }));
 }
 
 // 1 · Cases empilhados: cada case gruda no topo e o próximo sobe por cima;
