@@ -54,10 +54,18 @@ const etapas = [
     <title>Kodaris Byte | Apps, sites e sistemas sob medida</title>
     <meta name="description" content="Transformamos ideias em software. Apps, sites e sistemas sob medida para o seu negócio. Niterói, RJ." />
     <meta name="theme-color" content="#0b0b14" />
-    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/png" sizes="64x64" href={`${base}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <meta property="og:title" content="Kodaris Byte" />
     <meta property="og:description" content="Apps, sites e sistemas sob medida para o seu negócio." />
-    <meta property="og:image" content={media('logo-mark.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(base, Astro.site).href} />
+    <!-- Redes sociais exigem endereço completo da imagem -->
+    <meta property="og:image" content={new URL(media('og-image.png'), Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Marca que a intro vai rodar antes do primeiro paint (evita flash do conteúdo) -->
     <script is:inline>
       (function () {
