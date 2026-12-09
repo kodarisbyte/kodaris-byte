@@ -453,12 +453,14 @@ function iniciarVideos() {
   const itens = figuras.flatMap((fig) => {
     const video = fig.querySelector<HTMLVideoElement>('video');
     const botao = fig.querySelector<HTMLButtonElement>('.celular-som');
-    return video && botao ? [{ video, botao, visivel: false }] : [];
+    const volume = fig.querySelector<HTMLInputElement>('.celular-volume');
+    return video && botao && volume ? [{ video, botao, volume, visivel: false }] : [];
   });
 
   const tocar = (v: HTMLVideoElement) => { v.play().catch(() => {}); };
   const setSom = (item: (typeof itens)[number], ligado: boolean) => {
     item.video.muted = !ligado;
+    item.volume.hidden = !ligado;
     item.botao.setAttribute('aria-pressed', String(ligado));
     const titulo = item.video.getAttribute('aria-label') ?? '';
     item.botao.setAttribute('aria-label', `${ligado ? 'Desativar' : 'Ativar'} som: ${titulo}`);
@@ -480,6 +482,9 @@ function iniciarVideos() {
 
   for (const item of itens) {
     obs.observe(item.video);
+    // trilhas são altas: começa em 35% e o usuário ajusta no controle
+    item.video.volume = Number(item.volume.value);
+    item.volume.addEventListener('input', () => { item.video.volume = Number(item.volume.value); });
     item.botao.addEventListener('click', () => {
       const ligar = item.video.muted;
       if (ligar) for (const outro of itens) if (outro !== item) setSom(outro, false);
