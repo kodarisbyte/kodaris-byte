@@ -9,6 +9,7 @@ const email = 'kodarisbyte@gmail.com';
 const mailto = `mailto:${email}?subject=${encodeURIComponent('Projeto pelo site da Kodaris Byte')}`;
 const linkedin = 'https://www.linkedin.com/company/kodarisbyte/';
 const instagram = 'https://www.instagram.com/kodarisbyte/';
+const instagramDM = 'https://ig.me/m/kodarisbyte';
 
 // Ícones (paths SVG 24x24, preenchidos com currentColor)
 const icones = {
@@ -195,9 +196,9 @@ const etapas = [
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.linkedin} /></svg>
               LinkedIn
             </a>
-            <a class="btn btn-linha" href={instagram} target="_blank" rel="noopener">
+            <a class="btn btn-linha" href={instagramDM} target="_blank" rel="noopener">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.instagram} /></svg>
-              Instagram
+              Direct no Instagram
             </a>
             <!-- TODO: WhatsApp (bot de atendimento em construção) -->
           </div>
