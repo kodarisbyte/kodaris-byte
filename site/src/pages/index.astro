@@ -4,7 +4,18 @@ import '../styles/global.css';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const media = (f: string) => `${base}media/${f}`;
 
+// Contatos da empresa
+const email = 'kodarisbyte@gmail.com';
+const mailto = `mailto:${email}?subject=${encodeURIComponent('Projeto pelo site da Kodaris Byte')}`;
 const linkedin = 'https://www.linkedin.com/company/kodarisbyte/';
+const instagram = 'https://www.instagram.com/kodarisbyte/';
+
+// Ícones (paths SVG 24x24, preenchidos com currentColor)
+const icones = {
+  email: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.6-8-5.6ZM5.6 7 12 11.5 18.4 7H5.6Z',
+  linkedin: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3V9.5Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4V9.5Z',
+  instagram: 'M12 2.2c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z',
+};
 
 const servicos = [
   {
@@ -176,17 +187,33 @@ const etapas = [
           <h2 class="contato-titulo">Tem uma ideia? A gente transforma em software.</h2>
           <p class="contato-sub">Conte o que você precisa. Respondemos com os próximos passos e uma estimativa.</p>
           <div class="hero-acoes">
-            <a class="btn btn-primario" href={linkedin} target="_blank" rel="noopener">Falar no LinkedIn</a>
-            <!-- TODO: e-mail e WhatsApp da empresa -->
+            <a class="btn btn-primario" href={mailto}>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.email} /></svg>
+              Enviar e-mail
+            </a>
+            <a class="btn btn-linha" href={linkedin} target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.linkedin} /></svg>
+              LinkedIn
+            </a>
+            <a class="btn btn-linha" href={instagram} target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.instagram} /></svg>
+              Instagram
+            </a>
+            <!-- TODO: WhatsApp (bot de atendimento em construção) -->
           </div>
+          <p class="contato-email">ou escreva direto para <a href={mailto}>{email}</a></p>
         </div>
       </section>
     </main>
 
     <footer class="rodape">
       <div class="wrap rodape-in">
-        <span>© {new Date().getFullYear()} Kodaris Byte</span>
-        <span>Niterói, RJ</span>
+        <span>© {new Date().getFullYear()} Kodaris Byte · Niterói, RJ</span>
+        <nav class="rodape-links" aria-label="Contatos">
+          <a href={mailto}>{email}</a>
+          <a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <a href={instagram} target="_blank" rel="noopener">Instagram</a>
+        </nav>
       </div>
     </footer>
 
@@ -355,7 +382,14 @@ const etapas = [
   .contato-sub { margin: 24px 0 36px; color: var(--texto-suave); max-width: 50ch; font-size: 1.125rem; }
 
   .rodape { border-top: 1px solid var(--linha); padding: 28px 0; color: var(--texto-suave); font-size: .9rem; }
-  .rodape-in { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .rodape-in { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .rodape-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .rodape-links a { color: var(--texto-suave); text-decoration: none; transition: color .2s; }
+  .rodape-links a:hover { color: var(--texto); }
+
+  .ico { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
+  .contato-email { margin-top: 28px; color: var(--texto-suave); }
+  .contato-email a { color: var(--lavanda-clara); text-underline-offset: 3px; }
 
   /* ---------- intro ---------- */
   .intro { display: none; }
