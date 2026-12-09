@@ -204,6 +204,18 @@ const etapas = [
         </div>
       </section>
 
+      <div class="faixa" aria-hidden="true">
+        <div class="faixa-trilho">
+          {[0, 1].map(() => (
+            <span class="faixa-copia">
+              {['Apps', 'Sites', 'Sistemas', 'Sob medida'].map((w, i) => (
+                <span class:list={['faixa-palavra', { vazada: i % 2 === 1 }]}>{w}<span class="faixa-estrela">✦</span></span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <section id="projetos" class="secao">
         <div class="wrap">
           <h2 class="secao-titulo">Projetos</h2>
@@ -306,6 +318,9 @@ const etapas = [
     </main>
 
     <footer class="rodape">
+      <div class="wrap rodape-marca-wrap" aria-hidden="true">
+        <div class="rodape-marca">{[...'KODARIS BYTE'].map((c) => <span class="letra-rodape">{c === ' ' ? '\u00a0' : c}</span>)}</div>
+      </div>
       <div class="wrap rodape-in">
         <span>© {new Date().getFullYear()} Kodaris Byte · Niterói, RJ</span>
         <nav class="rodape-links" aria-label="Contatos">
@@ -320,9 +335,11 @@ const etapas = [
       import { iniciarIntro } from '../scripts/intro';
       import { iniciarAnimacoes } from '../scripts/animacoes';
       import { iniciarFundo } from '../scripts/fundo';
+      import { iniciarEfeitos } from '../scripts/efeitos';
       iniciarIntro();
       iniciarAnimacoes();
       iniciarFundo();
+      iniciarEfeitos();
     </script>
   </body>
 </html>
@@ -711,6 +728,102 @@ const etapas = [
   .contato-sub { margin: 24px 0 36px; color: var(--texto-suave); max-width: 50ch; font-size: 1.125rem; }
 
   .rodape { border-top: 1px solid var(--linha); padding: 28px 0; color: var(--texto-suave); font-size: .9rem; }
+  /* ---------- efeitos em teste (?efeitos=...) ---------- */
+  /* 1 · pilha */
+  .case::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: rgb(11 11 20 / var(--escurece, 0));
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  :global(html.pilha-ativa) .case { position: sticky; top: calc(var(--header-h) + 24px); transform-origin: 50% 0; }
+  :global(html.pilha-ativa) .case + .case { margin-top: 18vh; }
+  /* 2 · faixa */
+  .faixa { display: none; overflow: hidden; padding: clamp(28px, 6vh, 56px) 0; border-top: 1px solid var(--linha); position: relative; z-index: 1; }
+  :global(html.efeito-faixa) .faixa { display: block; }
+  :global(html.efeito-faixa) .faixa + .secao { border-top: 0; }
+  .faixa-trilho { display: flex; width: max-content; will-change: transform; }
+  .faixa-copia { display: flex; flex: none; }
+  .faixa-palavra {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--f-display);
+    font-weight: 300;
+    font-size: clamp(3rem, 11vw, 10rem);
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: var(--texto);
+    white-space: nowrap;
+  }
+  .faixa-palavra.vazada { color: transparent; -webkit-text-stroke: 1.5px var(--lavanda); }
+  .faixa-estrela { font-size: .35em; color: var(--violeta); margin: 0 .6em; -webkit-text-stroke: 0; }
+  /* 3 · rodapé */
+  .rodape-marca-wrap { display: none; overflow: hidden; padding-top: clamp(24px, 6vh, 64px); }
+  :global(html.efeito-rodape) .rodape-marca-wrap { display: block; }
+  .rodape-marca {
+    display: inline-flex;
+    white-space: nowrap;
+    font-family: var(--f-display);
+    font-weight: 500;
+    line-height: .9;
+    letter-spacing: -.04em;
+    background: linear-gradient(180deg, var(--lavanda-clara), rgb(122 95 176 / .25));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .letra-rodape { display: inline-block; background: inherit; -webkit-background-clip: text; background-clip: text; }
+  /* 4 · cursor */
+  :global(html.cursor-ativo), :global(html.cursor-ativo *) { cursor: none !important; }
+  :global(html.cursor-ativo input[type="range"]) { cursor: pointer !important; }
+  :global(.cursor) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: var(--lavanda-clara);
+    pointer-events: none;
+    opacity: 0;
+    display: grid;
+    place-items: center;
+    transition: width .3s cubic-bezier(.2, .8, .2, 1), height .3s cubic-bezier(.2, .8, .2, 1), margin .3s cubic-bezier(.2, .8, .2, 1), background .3s, opacity .3s;
+    mix-blend-mode: normal;
+  }
+  :global(.cursor.visivel) { opacity: 1; }
+  :global(.cursor.cursor-link) { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgb(200 184 232 / .18); border: 1px solid var(--lavanda-clara); }
+  :global(.cursor.cursor-com-rotulo) { width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+  :global(.cursor-rotulo) { font-size: .8rem; font-weight: 600; color: var(--noite); opacity: 0; transition: opacity .2s; }
+  :global(.cursor.cursor-com-rotulo .cursor-rotulo) { opacity: 1; }
+  /* barra de teste */
+  :global(.teste-barra) {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgb(20 18 30 / .92);
+    border: 1px solid rgb(150 110 230 / .4);
+    backdrop-filter: blur(8px);
+    font-size: .85rem;
+    box-shadow: 0 10px 30px rgb(0 0 0 / .5);
+  }
+  :global(.teste-barra span) { padding: 0 10px 0 12px; color: var(--texto-suave); }
+  :global(.teste-barra button) { border: 0; border-radius: 999px; padding: .5em .9em; background: transparent; color: var(--texto); font: inherit; white-space: nowrap; }
+  :global(.teste-barra button[aria-pressed="true"]) { background: var(--lavanda-clara); color: var(--noite); }
+  @media (max-width: 700px) { :global(.teste-barra) { left: 8px; right: 8px; transform: none; overflow-x: auto; } }
+
   .rodape-in { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .rodape-links { display: flex; gap: 20px; flex-wrap: wrap; }
   .rodape-links a { color: var(--texto-suave); text-decoration: none; transition: color .2s; }

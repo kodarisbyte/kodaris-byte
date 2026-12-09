@@ -422,6 +422,8 @@ function iniciarNotebook() {
       aba.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(); } });
     });
 
+    tampa.addEventListener('click', () => { pausadoAte = Date.now() + 8000; mostrar((atual + 1) % imgs.length); });
+
     if (reduzMovimento()) return;
     const ligar = () => {
       if (relogio) return;
@@ -484,6 +486,7 @@ function iniciarVideos() {
     obs.observe(item.video);
     // trilhas são altas: começa em 35% e o usuário ajusta no controle
     item.video.volume = Number(item.volume.value);
+    item.video.addEventListener('click', () => item.botao.click());
     item.volume.addEventListener('input', () => { item.video.volume = Number(item.volume.value); });
     item.botao.addEventListener('click', () => {
       const ligar = item.video.muted;
