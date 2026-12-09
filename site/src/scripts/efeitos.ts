@@ -133,8 +133,8 @@ function iniciarCursor() {
   cursor.innerHTML = '<span class="cursor-rotulo"></span>';
   document.body.append(cursor);
   const rotulo = cursor.firstElementChild as HTMLElement;
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.35, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.35, ease: 'power3.out' });
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.27, ease: 'power3.out' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.27, ease: 'power3.out' });
 
   const rotulos: [string, string][] = [
     ['.notebook-tampa', 'Próxima'],
