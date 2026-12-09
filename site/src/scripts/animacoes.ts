@@ -411,8 +411,15 @@ function iniciarMoedaHover() {
 function iniciarBotoesMagneticos() {
   if (!temMouse() || reduzMovimento()) return;
   gsap.utils.toArray<HTMLElement>('.btn').forEach((btn) => {
-    const irX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
-    const irY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    // O retorno elástico usa overwrite e mata os quickTo; por isso eles são recriados
+    // a cada entrada do mouse (antes, o efeito só funcionava na primeira vez).
+    let irX: (v: number) => void = () => {};
+    let irY: (v: number) => void = () => {};
+    btn.addEventListener('pointerenter', () => {
+      gsap.killTweensOf(btn, 'x,y');
+      irX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
+      irY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    });
     btn.addEventListener('pointermove', (e) => {
       const r = btn.getBoundingClientRect();
       const x = Number(gsap.getProperty(btn, 'x'));
