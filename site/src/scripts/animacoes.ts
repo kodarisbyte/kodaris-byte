@@ -1,0 +1,250 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const temMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+export function iniciarAnimacoes() {
+  iniciarBytes();
+  iniciarProcesso();
+  iniciarServicos();
+}
+
+// ===================================================================
+// Hero: "bytes" (quadradinhos) que se juntam formando o K e fogem do mouse
+// ===================================================================
+
+// Mesmo contorno do K da marca (public/media/logo-k.svg), em coordenadas do desenho original.
+const K: [number, number][] = [
+  [328, 314], [421, 251], [421, 456], [345, 532], [345, 558], [354, 558], [602, 308], [736, 308],
+  [484, 553], [509, 553], [542, 520], [549, 520], [750, 724], [618, 724], [427, 527], [421, 527],
+  [421, 697], [328, 770],
+];
+const K_X = 328, K_Y = 251, K_W = 422, K_H = 519;
+
+function dentroDoK(x: number, y: number) {
+  let dentro = false;
+  for (let i = 0, j = K.length - 1; i < K.length; j = i++) {
+    const [xi, yi] = K[i], [xj, yj] = K[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+
+interface Byte {
+  hx: number; hy: number; // lugar no K
+  x: number; y: number;
+  vx: number; vy: number;
+  t: number;              // tamanho
+  a: number;              // brilho (0..1)
+  atraso: number;         // quando começa a ir para o K (s)
+  fase: number;
+}
+
+function iniciarBytes() {
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const canvas = document.querySelector<HTMLCanvasElement>('.hero-bytes');
+  const ctx = canvas?.getContext('2d');
+  if (!hero || !canvas || !ctx) return;
+
+  const parado = reduzMovimento();
+  let bytes: Byte[] = [];
+  let w = 0, h = 0, dpr = 1;
+  let inicio = 0;           // ms em que a montagem começou (0 = ainda não)
+  let rodando = false;
+  let visivel = true;
+  const mouse = { x: -9999, y: -9999 };
+
+  /** Posiciona o K: à direita no desktop, no alto e mais discreto no celular. */
+  const montar = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = hero.clientWidth;
+    h = hero.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+
+    const estreito = w < 760;
+    const altura = estreito ? Math.min(h * 0.34, w * 0.62) : Math.min(h * 0.6, w * 0.34);
+    const escala = altura / K_H;
+    const cx = estreito ? w * 0.62 : w * 0.76;
+    const cy = estreito ? h * 0.3 : h * 0.41;
+    const ox = cx - (K_W * escala) / 2;
+    const oy = cy - altura / 2;
+
+    // grade de pontos dentro do K; o passo cresce em telas pequenas para manter o número de bytes baixo
+    const passo = Math.max(7, altura / (estreito ? 34 : 48));
+    const antigos = bytes;
+    bytes = [];
+    let i = 0;
+    for (let y = oy; y < oy + altura; y += passo) {
+      for (let x = ox; x < ox + K_W * escala; x += passo) {
+        if (!dentroDoK(K_X + (x - ox) / escala, K_Y + (y - oy) / escala)) continue;
+        const velho = antigos[i++];
+        bytes.push({
+          hx: x, hy: y,
+          x: velho ? velho.x : Math.random() * w,
+          y: velho ? velho.y : Math.random() * h,
+          vx: 0, vy: 0,
+          t: passo * (0.32 + Math.random() * 0.22),
+          a: 0.35 + Math.random() * 0.65,
+          atraso: Math.random() * 0.9 + ((x - ox) / (K_W * escala)) * 0.5,
+          fase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+    if (parado) bytes.forEach((b) => { b.x = b.hx; b.y = b.hy; });
+  };
+
+  const desenhar = (agora: number) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const s = inicio ? (agora - inicio) / 1000 : -1;
+    for (const b of bytes) {
+      if (!parado) {
+        if (s >= b.atraso) {
+          // mola até o lugar no K + leve respiração
+          const respira = Math.sin(agora / 900 + b.fase) * 0.6;
+          b.vx += (b.hx + respira - b.x) * 0.045;
+          b.vy += (b.hy - respira - b.y) * 0.045;
+        } else {
+          // antes de montar: flutua devagar
+          b.vx += Math.sin(agora / 1300 + b.fase) * 0.02;
+          b.vy += Math.cos(agora / 1500 + b.fase) * 0.02;
+        }
+        // foge do mouse
+        const dx = b.x - mouse.x, dy = b.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 110 * 110) {
+          const d = Math.sqrt(d2) || 1;
+          const f = (1 - d / 110) * 3.2;
+          b.vx += (dx / d) * f;
+          b.vy += (dy / d) * f;
+        }
+        b.vx *= 0.84;
+        b.vy *= 0.84;
+        b.x += b.vx;
+        b.y += b.vy;
+      }
+      const surgir = parado ? 1 : Math.min(1, Math.max(0, (s - b.atraso * 0.5) / 0.6));
+      const pisca = parado ? 1 : 0.8 + Math.sin(agora / 700 + b.fase * 3) * 0.2;
+      ctx.globalAlpha = b.a * surgir * pisca * (s < 0 ? 0 : 1);
+      ctx.fillStyle = b.a > 0.85 ? '#d9ccf5' : '#aa88dd';
+      ctx.fillRect(b.x - b.t / 2, b.y - b.t / 2, b.t, b.t);
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  const quadro = (agora: number) => {
+    if (!rodando) return;
+    desenhar(agora);
+    requestAnimationFrame(quadro);
+  };
+  const ligar = () => {
+    if (rodando || parado || !visivel || document.hidden) return;
+    rodando = true;
+    requestAnimationFrame(quadro);
+  };
+  const desligar = () => { rodando = false; };
+
+  const comecarMontagem = () => {
+    if (inicio) return;
+    inicio = performance.now();
+    if (parado) desenhar(inicio);
+    else ligar();
+  };
+
+  montar();
+  let tResize = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(tResize);
+    tResize = window.setTimeout(() => { montar(); if (parado && inicio) desenhar(performance.now()); }, 150);
+  });
+
+  if (!parado) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+    });
+    hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+    new IntersectionObserver(([e]) => {
+      visivel = e.isIntersecting;
+      if (visivel && inicio) ligar(); else desligar();
+    }).observe(hero);
+    document.addEventListener('visibilitychange', () => (document.hidden ? desligar() : inicio && ligar()));
+  }
+
+  // Com a intro, monta quando o título aparece; sem ela, logo de cara.
+  if (document.documentElement.classList.contains('com-intro')) {
+    window.addEventListener('kb:hero', comecarMontagem, { once: true });
+  } else {
+    window.setTimeout(comecarMontagem, 150);
+  }
+}
+
+// ===================================================================
+// "Como trabalhamos": linha que se preenche etapa por etapa ao rolar
+// ===================================================================
+
+function iniciarProcesso() {
+  const lista = document.querySelector<HTMLElement>('.etapas');
+  if (!lista || reduzMovimento()) return; // sem animação: o CSS já mostra tudo preenchido
+  const etapas = gsap.utils.toArray<HTMLElement>('.etapa', lista);
+
+  lista.classList.add('animada');
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: lista, start: 'top 82%', end: 'bottom 55%', scrub: 0.6 },
+  });
+  etapas.forEach((etapa, i) => {
+    const linha = etapa.querySelector('.etapa-linha');
+    const numero = etapa.querySelector('.etapa-n');
+    const textos = etapa.querySelectorAll('h3, p');
+    tl.fromTo(linha, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'none' }, i)
+      .fromTo(numero, { color: '#3a3352', scale: 0.85 }, { color: '#c8b8e8', scale: 1, duration: 0.35, ease: 'power2.out' }, i + 0.15)
+      .fromTo(textos, { opacity: 0.25, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.1 }, i + 0.2);
+  });
+}
+
+// ===================================================================
+// Serviços: ícones que se desenham ao aparecer + brilho que segue o cursor
+// ===================================================================
+
+function iniciarServicos() {
+  const linhas = gsap.utils.toArray<HTMLElement>('.servico');
+  if (!linhas.length) return;
+
+  if (!reduzMovimento()) {
+    linhas.forEach((linha) => {
+      const tracos = linha.querySelectorAll<SVGGeometryElement>('.servico-icone [data-traco]');
+      tracos.forEach((t) => {
+        const n = t.getTotalLength();
+        gsap.set(t, { strokeDasharray: n, strokeDashoffset: n });
+      });
+      gsap.to(tracos, {
+        strokeDashoffset: 0,
+        duration: 1.1,
+        ease: 'power2.inOut',
+        stagger: 0.15,
+        scrollTrigger: { trigger: linha, start: 'top 80%', once: true },
+      });
+    });
+  }
+
+  if (!temMouse() || reduzMovimento()) return;
+  linhas.forEach((linha) => {
+    const nome = linha.querySelector<HTMLElement>('.servico-nome');
+    const moverNome = nome ? gsap.quickTo(nome, 'x', { duration: 0.6, ease: 'power3.out' }) : null;
+    linha.addEventListener('pointermove', (e) => {
+      const r = linha.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      linha.style.setProperty('--mx', `${x}px`);
+      linha.style.setProperty('--my', `${e.clientY - r.top}px`);
+      moverNome?.((x / r.width - 0.5) * 24);
+    });
+    linha.addEventListener('pointerleave', () => moverNome?.(0));
+  });
+}

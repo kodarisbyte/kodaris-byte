@@ -43,6 +43,13 @@ export function iniciarIntro() {
 
   let tl: gsap.core.Timeline | null = null;
   let terminou = false;
+  // avisa o hero (bytes do K) para começar a montar; uma vez só
+  let heroAvisado = false;
+  const avisarHero = () => {
+    if (heroAvisado) return;
+    heroAvisado = true;
+    window.dispatchEvent(new Event('kb:hero'));
+  };
 
   const terminar = () => {
     if (terminou) return;
@@ -54,6 +61,7 @@ export function iniciarIntro() {
     html.classList.remove('com-intro');
     gsap.set(['.topo > .wrap > *', '.hero-pe', '.hero-aura', '.linha > span'], { clearProps: 'all' });
     try { sessionStorage.setItem('kb-intro', '1'); } catch {}
+    avisarHero();
   };
 
   const montarTimeline = () => {
@@ -71,6 +79,7 @@ export function iniciarIntro() {
       .to(intro, { backgroundColor: 'rgba(11, 11, 20, 0)', duration: 1.0, ease: 'power2.inOut' }, 0.15)
       .to('.hero-aura', { opacity: 1, duration: 1.6, ease: 'power1.out' }, 0.4)
       .to('.linha > span', { y: 0, duration: 1.0, ease: 'power4.out', stagger: 0.12 }, 0.55)
+      .call(avisarHero, [], 0.55)
       .to('.hero-pe', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 1.05)
       // 2. vai para o canto superior esquerdo
       .to(logo, { x: dx, y: dy, scale: escalaFinal, duration: 1.0, ease: 'power3.inOut' }, 1.25)
