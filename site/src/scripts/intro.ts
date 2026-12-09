@@ -2,7 +2,8 @@ import { gsap } from 'gsap';
 
 /**
  * Intro: a logo animada toca grande no centro, encolhe enquanto o site aparece
- * e termina no canto superior esquerdo, no lugar da marca do topo.
+ * e termina no canto superior esquerdo, no lugar da marca do topo. Lá ela vira
+ * uma moeda que gira e mostra o outro lado: o K, que fica como marca do site.
  * Roda só uma vez por sessão e não roda com "reduzir movimento".
  *
  * O vídeo tem fundo preto. Em vez de mix-blend-mode (que o Chrome ignora quando
@@ -27,6 +28,7 @@ export function iniciarIntro() {
 
   const pular = intro.querySelector<HTMLButtonElement>('.intro-pular')!;
   const marcaImg = document.querySelector<HTMLElement>('.marca-img')!;
+  const moeda = document.querySelector<HTMLElement>('.marca-moeda')!;
 
   // Elemento que a animação move: o canvas, ou o próprio vídeo se não houver WebGL.
   const desenho = criarDesenho(canvas, video);
@@ -37,7 +39,7 @@ export function iniciarIntro() {
   }
 
   gsap.set(logo, { left: '50%', top: '50%', xPercent: -50, yPercent: -50 });
-  gsap.set(marcaImg, { opacity: 0 });
+  gsap.set(moeda, { opacity: 0, transformPerspective: 260 });
 
   let tl: gsap.core.Timeline | null = null;
   let terminou = false;
@@ -46,7 +48,8 @@ export function iniciarIntro() {
     if (terminou) return;
     terminou = true;
     desenho?.parar();
-    gsap.set(marcaImg, { opacity: 1 });
+    // volta a moeda para o CSS: sem com-intro ela fica virada no K
+    gsap.set(moeda, { clearProps: 'all' });
     [intro, canvas, video].forEach((el) => el.remove());
     html.classList.remove('com-intro');
     gsap.set(['.topo > .wrap > *', '.hero-pe', '.hero-aura', '.linha > span'], { clearProps: 'all' });
@@ -72,7 +75,12 @@ export function iniciarIntro() {
       // 2. vai para o canto superior esquerdo
       .to(logo, { x: dx, y: dy, scale: escalaFinal, duration: 1.0, ease: 'power3.inOut' }, 1.25)
       .to('.topo > .wrap > *', { opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.08 }, 1.75)
-      .set(pular, { autoAlpha: 0 }, 1.25);
+      .set(pular, { autoAlpha: 0 }, 1.25)
+      // 3. a logo pousa na marca do topo e gira como moeda até mostrar o K
+      .set(moeda, { opacity: 1 }, 2.25)
+      .set(logo, { autoAlpha: 0 }, 2.25)
+      .to(moeda, { rotationY: 900, duration: 1.5, ease: 'power3.out' }, 2.3)
+      .to(moeda, { scale: 1.3, duration: 0.3, ease: 'power2.out', yoyo: true, repeat: 1 }, 2.3);
   };
 
   pular.addEventListener('click', () => {
