@@ -64,6 +64,7 @@ const projetos = [
     antes: 'Segurados, apólices e vencimentos ficavam em planilhas. Renovações escapavam do prazo e o cálculo de prêmios e comissões era feito à mão.',
     depois: 'Um programa para Windows que funciona offline: segurados, apólices, renovações agrupadas por urgência e financeiro com comissões e exportação para Excel.',
     // Prints feitos com o banco de demonstração (nomes e documentos fictícios).
+    aviso: 'Dados fictícios',
     telas: [
       { src: 'seguros/painel.webp', nome: 'Painel' },
       { src: 'seguros/apolices.webp', nome: 'Apólices' },
@@ -212,6 +213,7 @@ const etapas = [
                       {p.telas.map((t, i) => (
                         <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} width="1600" height="838" loading="lazy" decoding="async" class:list={['notebook-img', { ativa: i === 0 }]} />
                       ))}
+                      {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
                     </div>
                   </div>
                   <div class="notebook-base" aria-hidden="true"></div>
@@ -505,6 +507,19 @@ const etapas = [
     opacity: 0;
   }
   .notebook-img.ativa { opacity: 1; }
+  .notebook-aviso {
+    position: absolute;
+    right: 2%;
+    bottom: 3%;
+    z-index: 1;
+    padding: .35em .8em;
+    border-radius: 999px;
+    background: rgb(20 18 30 / .82);
+    color: #fff;
+    font-size: clamp(.62rem, 1.1vw, .8rem);
+    letter-spacing: .02em;
+    backdrop-filter: blur(4px);
+  }
   .notebook-base {
     height: clamp(10px, 1.6vw, 18px);
     margin: 0 -6%;
