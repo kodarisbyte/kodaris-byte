@@ -57,6 +57,19 @@ const projetos = [
       { src: 'una/abrir-job.webp', nome: 'Abrir JOB' },
     ],
   },
+  {
+    nome: 'Gestão de Seguros',
+    cliente: 'Corretora de seguros',
+    tipo: 'Sistema desktop',
+    antes: 'Segurados, apólices e vencimentos ficavam em planilhas. Renovações escapavam do prazo e o cálculo de prêmios e comissões era feito à mão.',
+    depois: 'Um programa para Windows que funciona offline: segurados, apólices, renovações agrupadas por urgência e financeiro com comissões e exportação para Excel.',
+    // Prints feitos com o banco de demonstração (nomes e documentos fictícios).
+    telas: [
+      { src: 'seguros/painel.webp', nome: 'Painel' },
+      { src: 'seguros/apolices.webp', nome: 'Apólices' },
+      { src: 'seguros/renovacoes.webp', nome: 'Renovações' },
+    ],
+  },
 ];
 
 const etapas = [
@@ -438,6 +451,7 @@ const etapas = [
   .servico-exemplos li::before { content: '+ '; color: var(--violeta); }
   @media (max-width: 760px) { .servico { grid-template-columns: 1fr; } }
 
+  .case + .case { margin-top: 28px; }
   .case {
     background: var(--superficie);
     border-radius: 28px;
