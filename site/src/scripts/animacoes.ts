@@ -17,6 +17,7 @@ export function iniciarAnimacoes() {
   iniciarTitulos();
   iniciarProcesso();
   iniciarServicos();
+  iniciarNotebook();
   iniciarMoedaHover();
   iniciarBotoesMagneticos();
 }
@@ -383,5 +384,57 @@ function iniciarBotoesMagneticos() {
     btn.addEventListener('pointerleave', () => {
       gsap.to(btn, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)', overwrite: true });
     });
+  });
+}
+
+// ===================================================================
+// Projetos: notebook abre ao entrar na tela e as telas do sistema se alternam
+// ===================================================================
+
+function iniciarNotebook() {
+  gsap.utils.toArray<HTMLElement>('.notebook').forEach((note) => {
+    const tampa = note.querySelector<HTMLElement>('.notebook-tampa');
+    const imgs = gsap.utils.toArray<HTMLElement>('.notebook-img', note);
+    const abas = gsap.utils.toArray<HTMLElement>('.notebook-aba', note);
+    if (!tampa || imgs.length < 2) return;
+
+    let atual = 0;
+    const mostrar = (i: number) => {
+      if (i === atual) return;
+      const antes = imgs[atual];
+      atual = i;
+      imgs.forEach((img) => img.classList.toggle('ativa', img === imgs[i]));
+      abas.forEach((aba, k) => aba.classList.toggle('ativa', k === i));
+      if (reduzMovimento()) return;
+      gsap.fromTo(imgs[i], { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out', overwrite: true });
+      gsap.to(antes, { opacity: 0, duration: 0.9, ease: 'power2.out', overwrite: true });
+    };
+
+    // abas clicáveis (também param a troca automática por um tempo)
+    let relogio = 0;
+    let pausadoAte = 0;
+    abas.forEach((aba, i) => {
+      aba.setAttribute('role', 'button');
+      aba.tabIndex = 0;
+      const escolher = () => { pausadoAte = Date.now() + 8000; mostrar(i); };
+      aba.addEventListener('click', escolher);
+      aba.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(); } });
+    });
+
+    if (reduzMovimento()) return;
+    const ligar = () => {
+      if (relogio) return;
+      relogio = window.setInterval(() => { if (Date.now() > pausadoAte) mostrar((atual + 1) % imgs.length); }, 3400);
+    };
+    const desligar = () => { window.clearInterval(relogio); relogio = 0; };
+    ScrollTrigger.create({ trigger: note, start: 'top 85%', end: 'bottom 10%', onToggle: (st) => (st.isActive ? ligar() : desligar()) });
+
+    // tampa "abre" ao entrar e o notebook sobe um pouco mais devagar que a página
+    gsap.set(note, { perspective: 1400 });
+    gsap.fromTo(tampa, { rotationX: -28, transformOrigin: '50% 100%', opacity: 0.4 }, {
+      rotationX: 0, opacity: 1, ease: 'power2.out',
+      scrollTrigger: { trigger: note, start: 'top 95%', end: 'top 45%', scrub: 0.6 },
+    });
+    gsap.fromTo(note, { y: 50 }, { y: -30, ease: 'none', scrollTrigger: { trigger: note, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 }

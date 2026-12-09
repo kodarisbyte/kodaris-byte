@@ -50,6 +50,12 @@ const projetos = [
     tipo: 'Sistema de gestão',
     antes: 'A agência controlava JOBs, prazos e financeiro em planilhas separadas. A informação ficava espalhada e era difícil saber o que estava atrasado.',
     depois: 'Um ERP feito para a rotina da agência: cada JOB com prazos, responsáveis e financeiro no mesmo lugar, e uma visão clara do que precisa de atenção.',
+    // Prints reais com dados de clientes e valores borrados (pixelados) antes de publicar.
+    telas: [
+      { src: 'una/jobs.webp', nome: 'JOBs' },
+      { src: 'una/fluxo.webp', nome: 'Fluxo de caixa' },
+      { src: 'una/abrir-job.webp', nome: 'Abrir JOB' },
+    ],
   },
 ];
 
@@ -186,6 +192,21 @@ const etapas = [
                   <p>{p.depois}</p>
                 </div>
               </div>
+              {p.telas && (
+                <figure class="notebook">
+                  <div class="notebook-tampa">
+                    <div class="notebook-tela">
+                      {p.telas.map((t, i) => (
+                        <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} width="1600" height="838" loading="lazy" decoding="async" class:list={['notebook-img', { ativa: i === 0 }]} />
+                      ))}
+                    </div>
+                  </div>
+                  <div class="notebook-base" aria-hidden="true"></div>
+                  <figcaption class="notebook-legenda">
+                    {p.telas.map((t, i) => <span class:list={['notebook-aba', { ativa: i === 0 }]}>{t.nome}</span>)}
+                  </figcaption>
+                </figure>
+              )}
             </article>
           ))}
           <p class="mais-cases">Novos cases chegando. Quer ver o seu aqui?
@@ -443,6 +464,64 @@ const etapas = [
   .case-corpo p { max-width: 48ch; }
   @media (max-width: 760px) { .case-corpo { grid-template-columns: 1fr; } }
   .mais-cases { margin-top: 28px; color: var(--texto-suave); }
+
+  /* mockup: notebook com as telas do sistema passando */
+  .notebook { margin: clamp(40px, 7vh, 72px) auto 0; max-width: 920px; position: relative; z-index: 1; }
+  .notebook-tampa {
+    background: #1d1a2a;
+    border: 1px solid #34304a;
+    border-radius: 18px 18px 6px 6px;
+    padding: 2.2% 2.2% 2.6%;
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / .7), 0 0 60px -20px rgb(122 95 176 / .45);
+  }
+  .notebook-tela {
+    position: relative;
+    aspect-ratio: 1600 / 838;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #f1f1f4;
+  }
+  .notebook-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    opacity: 0;
+  }
+  .notebook-img.ativa { opacity: 1; }
+  .notebook-base {
+    height: clamp(10px, 1.6vw, 18px);
+    margin: 0 -6%;
+    background: linear-gradient(#3a3550, #211e30);
+    border-radius: 0 0 22px 22px;
+    position: relative;
+  }
+  .notebook-base::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 16%;
+    height: 40%;
+    transform: translateX(-50%);
+    background: #151320;
+    border-radius: 0 0 10px 10px;
+  }
+  .notebook-legenda { display: flex; justify-content: center; gap: 22px; margin-top: 22px; font-size: .9rem; color: var(--texto-suave); }
+  .notebook-aba { transition: color .3s; position: relative; cursor: pointer; }
+  .notebook-aba:hover { color: var(--texto); }
+  .notebook-aba.ativa { color: var(--lavanda-clara); }
+  .notebook-aba.ativa::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: var(--lavanda);
+  }
   .mais-cases a { color: var(--lavanda-clara); }
 
   .etapas {
