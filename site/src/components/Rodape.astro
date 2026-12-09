@@ -1,5 +1,5 @@
 ---
-import { email, mailto, linkedin, instagram } from '../data/site';
+import { base, email, mailto, linkedin, instagram } from '../data/site';
 ---
 <footer class="rodape">
   <div class="wrap rodape-marca-wrap" aria-hidden="true">
@@ -7,10 +7,11 @@ import { email, mailto, linkedin, instagram } from '../data/site';
   </div>
   <div class="wrap rodape-in">
     <span>© {new Date().getFullYear()} Kodaris Byte · Niterói, RJ</span>
-    <nav class="rodape-links" aria-label="Contatos">
+    <nav class="rodape-links" aria-label="Contatos e privacidade">
       <a href={mailto}>{email}</a>
       <a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
       <a href={instagram} target="_blank" rel="noopener">Instagram</a>
+      <a href={`${base}privacidade/`}>Privacidade</a>
     </nav>
   </div>
 </footer>

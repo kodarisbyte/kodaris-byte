@@ -1,0 +1,114 @@
+---
+// Política de Privacidade. A Meta exige esta URL para publicar o app do bot de atendimento do Instagram.
+// A seção #exclusao serve também como "URL de instruções para exclusão de dados" no painel da Meta.
+import Base from '../layouts/Base.astro';
+import { base, email, mailto, instagram, instagramDM } from '../data/site';
+
+const atualizada = '9 de dezembro de 2026';
+---
+
+<Base
+  titulo="Política de Privacidade | Kodaris Byte"
+  descricao="Como a Kodaris Byte trata os dados de quem visita o site e de quem fala com a gente pelo Instagram."
+  caminho="privacidade/"
+>
+  <section class="cp-hero">
+    <div class="wrap">
+      <a class="cp-voltar" href={base}><span aria-hidden="true">←</span> Voltar ao site</a>
+      <h1 class="cp-titulo">Política de Privacidade</h1>
+      <p class="cp-resumo">Em resumo: só usamos os seus dados para responder você. Não vendemos, não fazemos anúncios com eles e apagamos quando você pedir.</p>
+      <p class="priv-data">Última atualização: {atualizada}</p>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="wrap"><div class="priv">
+      <h2>1. Quem somos</h2>
+      <p>
+        A Kodaris Byte é uma empresa de desenvolvimento de software de Niterói, RJ. Somos a responsável (controladora)
+        pelos dados descritos aqui, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
+        Fale com a gente pelo e-mail <a href={mailto}>{email}</a>.
+      </p>
+
+      <h2>2. Visitando o site</h2>
+      <p>
+        O site não usa cookies, não tem formulários e não usa ferramentas de análise ou de anúncios. O navegador guarda
+        apenas uma marcação temporária (<em>sessionStorage</em>) para não repetir a animação de abertura; ela some quando
+        você fecha a aba e não sai do seu aparelho.
+      </p>
+      <p>
+        O site é hospedado no GitHub Pages, que pode registrar dados técnicos de acesso (como endereço IP) para segurança
+        e funcionamento do serviço, conforme a política de privacidade do GitHub.
+      </p>
+
+      <h2>3. Atendimento pelo Instagram (Direct)</h2>
+      <p>
+        Quando você manda uma mensagem para o <a href={instagram} target="_blank" rel="noopener">@kodarisbyte</a>, um
+        assistente automático faz algumas perguntas para entender o seu pedido e repassa o caso para a nossa equipe.
+        Para isso tratamos:
+      </p>
+      <ul>
+        <li>o identificador da sua conta no Instagram, o seu nome de usuário e o nome do perfil;</li>
+        <li>as mensagens que você envia durante o atendimento (tipo de projeto, a descrição do que precisa e como prefere ser chamado);</li>
+        <li>data e hora das mensagens.</li>
+      </ul>
+      <p>
+        <strong>Para quê:</strong> responder você, organizar o atendimento e preparar uma proposta. A base legal é o
+        procedimento preliminar a um contrato, a seu pedido (art. 7º, V, da LGPD). Não usamos esses dados para
+        publicidade, não criamos perfis e não tomamos decisões automatizadas sobre você: o assistente só faz as perguntas
+        e quem responde de fato é uma pessoa da equipe.
+      </p>
+      <p>
+        <strong>Quem mais vê:</strong> os dados passam pelos serviços que usamos para operar o atendimento, que agem em
+        nosso nome: a Meta (Instagram), por onde a conversa acontece; a Cloudflare, onde o assistente e o banco de
+        dados rodam; e o Discord, onde a equipe recebe o resumo do caso. Esses serviços podem guardar dados fora do
+        Brasil, com as garantias previstas na LGPD. Não vendemos nem compartilhamos seus dados com mais ninguém.
+      </p>
+      <p>
+        <strong>Por quanto tempo:</strong> enquanto durar o atendimento e a eventual relação comercial que vier dele.
+        Registros técnicos para evitar mensagens duplicadas são apagados automaticamente em 7 dias. A conversa em si
+        continua no Instagram até você ou nós a apagarmos por lá.
+      </p>
+
+      <h2 id="exclusao">4. Como pedir a exclusão dos seus dados</h2>
+      <p>Você pode pedir para apagarmos os dados do atendimento a qualquer momento, de um destes jeitos:</p>
+      <ul>
+        <li>mande <strong>“apagar meus dados”</strong> no <a href={instagramDM} target="_blank" rel="noopener">Direct do @kodarisbyte</a>; ou</li>
+        <li>envie um e-mail para <a href={`mailto:${email}?subject=${encodeURIComponent('Exclusão de dados')}`}>{email}</a> com o seu nome de usuário do Instagram.</li>
+      </ul>
+      <p>
+        Apagamos os registros do atendimento do nosso banco de dados e do Discord em até 15 dias e confirmamos para
+        você. Se tivermos que guardar algo por obrigação legal (por exemplo, dados de um contrato fechado), avisamos o quê
+        e por quê. As mensagens que ficam na sua caixa do Instagram você mesmo pode apagar pelo aplicativo.
+      </p>
+
+      <h2>5. Seus direitos</h2>
+      <p>
+        Pela LGPD, você pode pedir a confirmação de que tratamos seus dados, acesso a eles, correção, exclusão,
+        portabilidade e informações sobre com quem foram compartilhados, além de revogar o consentimento quando ele for a
+        base do tratamento. Basta escrever para <a href={mailto}>{email}</a>. Você também pode reclamar à Autoridade
+        Nacional de Proteção de Dados (ANPD).
+      </p>
+
+      <h2>6. Segurança</h2>
+      <p>
+        Os dados trafegam com criptografia (HTTPS), o acesso ao banco é restrito à equipe e as mensagens recebidas do
+        Instagram são conferidas por assinatura digital antes de serem processadas.
+      </p>
+
+      <h2>7. Mudanças nesta política</h2>
+      <p>
+        Se mudarmos a forma como tratamos seus dados, atualizamos esta página e a data no topo.
+      </p>
+    </div></div>
+  </section>
+
+  <script>
+    (window as unknown as { kbRevelada: Promise<void> }).kbRevelada.then(async () => {
+      const { iniciarFundo } = await import('../scripts/fundo');
+      const { iniciarEfeitos } = await import('../scripts/efeitos');
+      iniciarFundo();
+      iniciarEfeitos();
+    });
+  </script>
+</Base>
