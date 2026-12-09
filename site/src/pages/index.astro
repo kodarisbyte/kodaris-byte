@@ -73,6 +73,13 @@ const projetos = [
   },
 ];
 
+// Reels do Instagram (sem som por padrão; o botão liga o áudio).
+const videos = [
+  { arquivo: 'manifesto', titulo: 'Sua ideia ainda é só uma ideia?', link: 'https://www.instagram.com/p/Dgq-QCcxuri/' },
+  { arquivo: 'como-nasce-um-site', titulo: 'Como nasce um site', link: 'https://www.instagram.com/p/DgsRmVjxBXv/' },
+  { arquivo: 'cinco-sinais', titulo: '5 sinais de que seu negócio precisa de um site', link: instagram },
+];
+
 const etapas = [
   { titulo: 'Conversa', texto: 'Entendemos o seu negócio, o problema e o que precisa ficar pronto primeiro.' },
   { titulo: 'Proposta e protótipo', texto: 'Você vê as telas antes do código e aprova escopo, prazo e valor.' },
@@ -245,6 +252,38 @@ const etapas = [
         </div>
       </section>
 
+      <section id="videos" class="secao">
+        <div class="wrap">
+          <h2 class="secao-titulo">Em vídeo</h2>
+          <p class="videos-intro">Menos de um minuto cada. Postamos no <a href={instagram} target="_blank" rel="noopener">Instagram</a>.</p>
+          <div class="videos">
+            {videos.map((v) => (
+              <figure class="celular">
+                <div class="celular-corpo">
+                  <video
+                    class="celular-video"
+                    src={media(`videos/${v.arquivo}.mp4`)}
+                    poster={media(`videos/${v.arquivo}.webp`)}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-label={v.titulo}
+                  ></video>
+                  <button class="celular-som" type="button" aria-pressed="false" aria-label={`Ativar som: ${v.titulo}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="mudo" d="M16 9l6 6M22 9l-6 6" /></svg>
+                  </button>
+                </div>
+                <figcaption>
+                  <span class="celular-titulo">{v.titulo}</span>
+                  <a href={v.link} target="_blank" rel="noopener">Ver no Instagram</a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="contato" class="contato">
         <div class="wrap">
           <h2 class="contato-titulo">Tem uma ideia? A gente transforma em software.</h2>
@@ -394,6 +433,72 @@ const etapas = [
   }
   .hero-sub { max-width: 46ch; color: var(--texto-suave); font-size: 1.125rem; }
   .hero-acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* ---------- vídeos (celulares) ---------- */
+  .videos-intro { color: var(--texto-suave); margin: calc(-1 * clamp(16px, 4vh, 40px)) 0 clamp(32px, 6vh, 56px); }
+  .videos-intro a { color: var(--lavanda-clara); }
+  .videos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 4vw, 48px);
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .celular { margin: 0; }
+  .celular-corpo {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    padding: 10px;
+    border-radius: 34px;
+    background: #1d1a2a;
+    border: 1px solid #34304a;
+    box-shadow: 0 30px 60px -28px rgb(0 0 0 / .8), 0 0 50px -24px rgb(122 95 176 / .5);
+  }
+  .celular-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 25px;
+    background: #0b0a10;
+  }
+  .celular-som {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(20 18 30 / .75);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background .2s;
+  }
+  .celular-som:hover, .celular-som[aria-pressed="true"] { background: var(--lavanda); color: #14121e; }
+  .celular-som svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .celular-som .onda { display: none; }
+  .celular-som[aria-pressed="true"] .onda { display: inline; }
+  .celular-som[aria-pressed="true"] .mudo { display: none; }
+  .celular figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 18px; text-align: center; }
+  .celular-titulo { font-weight: 500; }
+  .celular figcaption a { color: var(--texto-suave); font-size: .9rem; }
+  .celular figcaption a:hover { color: var(--lavanda-clara); }
+  @media (max-width: 760px) {
+    .videos {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 68%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .videos::-webkit-scrollbar { display: none; }
+    .celular { scroll-snap-align: center; }
+  }
 
   /* ---------- seções ---------- */
   .secao { padding: clamp(72px, 12vh, 140px) 0; border-top: 1px solid var(--linha); }
