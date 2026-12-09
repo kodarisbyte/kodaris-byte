@@ -130,6 +130,13 @@ const etapas = [
     <canvas class="intro-logo" aria-hidden="true" width="900" height="900"></canvas>
     <video class="intro-src" aria-hidden="true" muted playsinline preload="auto" src={media('logo-intro.mp4')}></video>
 
+    <div class="fundo" aria-hidden="true">
+      <div class="fundo-aurora"><span class="mancha m1"></span><span class="mancha m2"></span><span class="mancha m3"></span></div>
+      <div class="fundo-pontos"></div>
+      <canvas class="fundo-bytes"></canvas>
+      <div class="fundo-grao"></div>
+    </div>
+
     <header class="topo">
       <div class="wrap topo-in">
         <a class="marca" href="#inicio" aria-label="Kodaris Byte, início">
@@ -312,14 +319,45 @@ const etapas = [
     <script>
       import { iniciarIntro } from '../scripts/intro';
       import { iniciarAnimacoes } from '../scripts/animacoes';
+      import { iniciarFundo } from '../scripts/fundo';
       iniciarIntro();
       iniciarAnimacoes();
+      iniciarFundo();
     </script>
   </body>
 </html>
 
 <style>
   /* ---------- topo ---------- */
+  /* ---------- fundo: granulação, pontos, aurora e bytes (fundo.ts) ---------- */
+  main, .rodape { position: relative; z-index: 1; }
+  .fundo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .fundo > * { position: absolute; inset: 0; }
+  .fundo-bytes { width: 100%; height: 100%; }
+  .mancha {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 55vmax;
+    aspect-ratio: 1;
+    margin: -27.5vmax 0 0 -27.5vmax;
+    border-radius: 50%;
+    filter: blur(60px);
+    will-change: transform;
+  }
+  .m1 { background: radial-gradient(circle, rgb(122 95 176 / .32), transparent 65%); }
+  .m2 { background: radial-gradient(circle, rgb(90 70 190 / .24), transparent 65%); }
+  .m3 { background: radial-gradient(circle, rgb(200 160 255 / .16), transparent 65%); }
+  .fundo-pontos {
+    background-image: radial-gradient(rgb(200 184 232 / .16) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(40vmax 30vmax at 85% 15%, #000, transparent 70%), radial-gradient(35vmax 30vmax at 10% 75%, #000, transparent 70%);
+    mask-image: radial-gradient(40vmax 30vmax at 85% 15%, #000, transparent 70%), radial-gradient(35vmax 30vmax at 10% 75%, #000, transparent 70%);
+  }
+  .fundo-grao {
+    opacity: .07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
   .topo {
     position: fixed;
     inset: 0 0 auto;
