@@ -1,0 +1,166 @@
+---
+// Pedido de orçamento: vira um caso no #atendimentos do Discord (mesmo destino do bot do Instagram).
+import { base, orcamentoUrl } from '../data/site';
+
+const tipos = ['App', 'Site', 'Sistema', 'Outro'];
+const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei'];
+---
+<form class="orc" novalidate data-orcamento data-url={orcamentoUrl}>
+  <div class="orc-campos">
+    <label class="orc-campo">
+      <span>Seu nome</span>
+      <input name="nome" autocomplete="name" required maxlength="60" placeholder="Como podemos te chamar?" />
+    </label>
+    <label class="orc-campo">
+      <span>E-mail ou WhatsApp</span>
+      <input name="contato" required maxlength="120" placeholder="Para respondermos você" />
+    </label>
+
+    <fieldset class="orc-campo orc-largo">
+      <legend>Tipo de projeto</legend>
+      <div class="orc-chips">
+        {tipos.map((t, i) => (
+          <label class="orc-chip"><input type="radio" name="tipo" value={t} checked={i === 1} /><span>{t}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <label class="orc-campo orc-largo">
+      <span>O que você precisa?</span>
+      <textarea name="descricao" required maxlength="1500" rows="4" placeholder="Conte em poucas palavras: o problema, quem vai usar, o que precisa ficar pronto primeiro."></textarea>
+    </label>
+
+    <div class="orc-campo">
+      <span id="orc-prazo-rotulo">Para quando?</span>
+      <!-- Seletor próprio (o <select> nativo não aceita estilo na lista). Acessível como listbox. -->
+      <div class="orc-select" data-select>
+        <input type="hidden" name="prazo" value={prazos[0]} />
+        <button type="button" class="orc-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="orc-prazo-rotulo orc-prazo-valor">
+          <span id="orc-prazo-valor">{prazos[0]}</span>
+          <svg class="orc-select-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        <ul class="orc-select-lista" role="listbox" tabindex="-1" aria-labelledby="orc-prazo-rotulo" hidden>
+          {prazos.map((p, i) => (
+            <li role="option" id={`orc-prazo-${i}`} data-valor={p} aria-selected={i === 0 ? 'true' : 'false'}>{p}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- armadilha para robôs: pessoas não veem este campo -->
+    <label class="orc-isca" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <label class="orc-aceite">
+    <input type="checkbox" name="aceite" required />
+    <span>Concordo com o uso destes dados para responder ao meu pedido (<a href={`${base}privacidade/`}>Política de Privacidade</a>).</span>
+  </label>
+
+  <div class="orc-pe">
+    <button class="btn btn-primario" type="submit">Enviar pedido</button>
+    <p class="orc-erro" role="alert" hidden></p>
+  </div>
+
+  <div class="orc-ok" role="status" hidden>
+    <strong>Recebemos o seu pedido! 🚀</strong>
+    <p>Alguém da equipe vai responder pelo contato que você deixou, com os próximos passos e uma estimativa.</p>
+  </div>
+</form>
+
+<script>
+  // ---- seletor próprio (listbox) ----
+  for (const sel of document.querySelectorAll<HTMLElement>('[data-select]')) {
+    const btn = sel.querySelector<HTMLButtonElement>('.orc-select-btn')!;
+    const lista = sel.querySelector<HTMLUListElement>('.orc-select-lista')!;
+    const valor = sel.querySelector<HTMLElement>('.orc-select-btn > span')!;
+    const campo = sel.querySelector<HTMLInputElement>('input[type=hidden]')!;
+    const opcoes = [...lista.querySelectorAll<HTMLLIElement>('[role=option]')];
+    let ativo = 0;
+
+    const marcar = (i: number) => {
+      ativo = (i + opcoes.length) % opcoes.length;
+      opcoes.forEach((o, j) => o.classList.toggle('ativo', j === ativo));
+      lista.setAttribute('aria-activedescendant', opcoes[ativo].id);
+    };
+    const abrir = () => {
+      lista.hidden = false;
+      sel.classList.add('aberto');
+      btn.setAttribute('aria-expanded', 'true');
+      marcar(opcoes.findIndex((o) => o.getAttribute('aria-selected') === 'true'));
+      lista.focus({ preventScroll: true });
+    };
+    const fechar = (devolverFoco = true) => {
+      lista.hidden = true;
+      sel.classList.remove('aberto');
+      btn.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) btn.focus({ preventScroll: true });
+    };
+    const escolher = (i: number) => {
+      opcoes.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
+      campo.value = opcoes[i].dataset.valor!;
+      valor.textContent = opcoes[i].dataset.valor!;
+      fechar();
+    };
+
+    btn.addEventListener('click', () => (lista.hidden ? abrir() : fechar()));
+    btn.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); abrir(); }
+    });
+    lista.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); marcar(ativo + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); marcar(ativo - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); marcar(0); }
+      else if (e.key === 'End') { e.preventDefault(); marcar(opcoes.length - 1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(ativo); }
+      else if (e.key === 'Escape') { e.preventDefault(); fechar(); }
+      else if (e.key === 'Tab') fechar(false);
+    });
+    opcoes.forEach((o, i) => {
+      o.addEventListener('mousemove', () => ativo !== i && marcar(i));
+      o.addEventListener('click', () => escolher(i));
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!lista.hidden && !sel.contains(e.target as Node)) fechar(false);
+    });
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-orcamento]')) {
+    const erro = form.querySelector<HTMLElement>('.orc-erro')!;
+    const botao = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!form.checkValidity()) {
+        erro.textContent = 'Preencha nome, contato, o que você precisa e marque o aceite.';
+        erro.hidden = false;
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+      erro.hidden = true;
+      const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
+      dados.aceite = (form.elements.namedItem('aceite') as HTMLInputElement).checked;
+      botao.disabled = true;
+      botao.textContent = 'Enviando…';
+      try {
+        const r = await fetch(form.dataset.url!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dados),
+        });
+        if (!r.ok) {
+          const corpo = (await r.json().catch(() => ({}))) as { erro?: string };
+          throw new Error(corpo.erro || 'Não conseguimos enviar agora. Tente de novo ou fale pelo Direct do Instagram.');
+        }
+        form.classList.add('orc-enviado');
+        form.querySelector<HTMLElement>('.orc-ok')!.hidden = false;
+      } catch (e) {
+        erro.textContent = e instanceof TypeError
+          ? 'Sem conexão com o servidor. Tente de novo ou fale pelo Direct do Instagram.'
+          : (e as Error).message;
+        erro.hidden = false;
+      } finally {
+        botao.disabled = false;
+        botao.textContent = 'Enviar pedido';
+      }
+    });
+  }
+</script>
