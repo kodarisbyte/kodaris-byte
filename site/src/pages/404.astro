@@ -1,0 +1,19 @@
+---
+// Página para endereços que não existem. O GitHub Pages serve o 404.html gerado aqui.
+import Base from '../layouts/Base.astro';
+import { base } from '../data/site';
+---
+
+<Base titulo="Página não encontrada | Kodaris Byte" descricao="Essa página não existe. Volte ao site da Kodaris Byte." caminho="404.html">
+  <section class="nao-achou">
+    <div class="wrap">
+      <div class="nao-achou-n" aria-hidden="true">404</div>
+      <h1>Essa página ainda não foi programada.</h1>
+      <p>O endereço que você abriu não existe por aqui. Talvez o link esteja errado, ou a página mudou de lugar.</p>
+      <div class="hero-acoes">
+        <a class="btn btn-primario" href={base}>Voltar ao início</a>
+        <a class="btn btn-linha" href={`${base}#contato`}>Pedir orçamento</a>
+      </div>
+    </div>
+  </section>
+</Base>

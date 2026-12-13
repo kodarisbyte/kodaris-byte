@@ -11,6 +11,9 @@ export const linkedin = 'https://www.linkedin.com/company/kodarisbyte/';
 export const instagram = 'https://www.instagram.com/kodarisbyte/';
 export const instagramDM = 'https://ig.me/m/kodarisbyte';
 
+// Formulário de orçamento → bot de atendimento (Cloudflare Worker) → #atendimentos no Discord
+export const orcamentoUrl = 'https://kodaris-atendimento.lock-system-api.workers.dev/site/orcamento';
+
 // Ícones (paths SVG 24x24, preenchidos com currentColor)
 export const icones = {
   email: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.6-8-5.6ZM5.6 7 12 11.5 18.4 7H5.6Z',

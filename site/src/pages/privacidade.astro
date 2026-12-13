@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 import { base, email, mailto, instagram, instagramDM } from '../data/site';
 
-const atualizada = '9 de dezembro de 2026';
+const atualizada = '13 de dezembro de 2026';
 ---
 
 <Base
@@ -32,7 +32,7 @@ const atualizada = '9 de dezembro de 2026';
 
       <h2>2. Visitando o site</h2>
       <p>
-        O site não usa cookies, não tem formulários e não usa ferramentas de análise ou de anúncios. O navegador guarda
+        O site não usa cookies e não usa ferramentas de análise ou de anúncios. O único formulário é o de orçamento (seção 3). O navegador guarda
         apenas uma marcação temporária (<em>sessionStorage</em>) para não repetir a animação de abertura; ela some quando
         você fecha a aba e não sai do seu aparelho.
       </p>
@@ -41,7 +41,20 @@ const atualizada = '9 de dezembro de 2026';
         e funcionamento do serviço, conforme a política de privacidade do GitHub.
       </p>
 
-      <h2>3. Atendimento pelo Instagram (Direct)</h2>
+      <h2>3. Formulário de orçamento</h2>
+      <p>
+        Quando você envia o formulário “Vamos conversar sobre o seu projeto?”, tratamos o nome, o e-mail ou WhatsApp, o
+        tipo de projeto, a descrição do que você precisa e o prazo que você informou. Para evitar spam, guardamos também
+        uma versão embaralhada (<em>hash</em>) do endereço IP de quem enviou, que não permite chegar ao IP original e é
+        apagada automaticamente em 1 dia.
+      </p>
+      <p>
+        <strong>Para quê, quem vê e por quanto tempo:</strong> igual ao atendimento pelo Instagram (seção 4): só para
+        responder ao seu pedido e preparar uma proposta, com o aceite que você marca no formulário. O pedido passa pela
+        Cloudflare, onde fica o nosso banco de dados, e pelo Discord, onde a equipe recebe o caso.
+      </p>
+
+      <h2>4. Atendimento pelo Instagram (Direct)</h2>
       <p>
         Quando você manda uma mensagem para o <a href={instagram} target="_blank" rel="noopener">@kodarisbyte</a>, um
         assistente automático faz algumas perguntas para entender o seu pedido e repassa o caso para a nossa equipe.
@@ -70,11 +83,11 @@ const atualizada = '9 de dezembro de 2026';
         continua no Instagram até você ou nós a apagarmos por lá.
       </p>
 
-      <h2 id="exclusao">4. Como pedir a exclusão dos seus dados</h2>
+      <h2 id="exclusao">5. Como pedir a exclusão dos seus dados</h2>
       <p>Você pode pedir para apagarmos os dados do atendimento a qualquer momento, de um destes jeitos:</p>
       <ul>
         <li>mande <strong>“apagar meus dados”</strong> no <a href={instagramDM} target="_blank" rel="noopener">Direct do @kodarisbyte</a>; ou</li>
-        <li>envie um e-mail para <a href={`mailto:${email}?subject=${encodeURIComponent('Exclusão de dados')}`}>{email}</a> com o seu nome de usuário do Instagram.</li>
+        <li>envie um e-mail para <a href={`mailto:${email}?subject=${encodeURIComponent('Exclusão de dados')}`}>{email}</a> com o seu nome de usuário do Instagram ou o contato que você deixou no formulário.</li>
       </ul>
       <p>
         Apagamos os registros do atendimento do nosso banco de dados e do Discord em até 15 dias e confirmamos para
@@ -82,7 +95,7 @@ const atualizada = '9 de dezembro de 2026';
         e por quê. As mensagens que ficam na sua caixa do Instagram você mesmo pode apagar pelo aplicativo.
       </p>
 
-      <h2>5. Seus direitos</h2>
+      <h2>6. Seus direitos</h2>
       <p>
         Pela LGPD, você pode pedir a confirmação de que tratamos seus dados, acesso a eles, correção, exclusão,
         portabilidade e informações sobre com quem foram compartilhados, além de revogar o consentimento quando ele for a
@@ -90,13 +103,13 @@ const atualizada = '9 de dezembro de 2026';
         Nacional de Proteção de Dados (ANPD).
       </p>
 
-      <h2>6. Segurança</h2>
+      <h2>7. Segurança</h2>
       <p>
         Os dados trafegam com criptografia (HTTPS), o acesso ao banco é restrito à equipe e as mensagens recebidas do
         Instagram são conferidas por assinatura digital antes de serem processadas.
       </p>
 
-      <h2>7. Mudanças nesta política</h2>
+      <h2>8. Mudanças nesta política</h2>
       <p>
         Se mudarmos a forma como tratamos seus dados, atualizamos esta página e a data no topo.
       </p>

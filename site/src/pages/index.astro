@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Celular from '../components/Celular.astro';
 import Notebook from '../components/Notebook.astro';
+import FormOrcamento from '../components/FormOrcamento.astro';
 import { base, media, email, mailto, linkedin, instagram, instagramDM, icones, projetos, servicos } from '../data/site';
 
 // Reels do Instagram (sem som por padrão; o botão liga o áudio). O manifesto fica no Contato.
@@ -154,7 +155,9 @@ const etapas = [
           <div class="contato-texto">
           <h2 class="contato-titulo">Vamos conversar sobre o seu projeto?</h2>
           <p class="contato-sub">Conte o que você precisa. Respondemos com os próximos passos e uma estimativa.</p>
-          <div class="hero-acoes">
+          <FormOrcamento />
+          <p class="contato-ou">ou fale com a gente por</p>
+          <div class="hero-acoes contato-canais">
             <a class="btn btn-primario" href={mailto}>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.email} /></svg>
               Enviar e-mail
@@ -167,7 +170,6 @@ const etapas = [
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={icones.instagram} /></svg>
               Direct no Instagram
             </a>
-            <!-- TODO: WhatsApp (bot de atendimento em construção) -->
           </div>
           <p class="contato-email">ou escreva direto para <a href={mailto}>{email}</a></p>
           </div>
