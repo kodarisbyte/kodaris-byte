@@ -12,8 +12,10 @@ interface Props {
   intro?: boolean;
   /** caminho da página a partir da base, ex.: 'projetos/erp-una/' */
   caminho?: string;
+  /** página de link pessoal (ex.: avaliação): fora do Google e sem enviar o endereço a outros sites */
+  privada?: boolean;
 }
-const { titulo, descricao, intro = false, caminho = '' } = Astro.props;
+const { titulo, descricao, intro = false, caminho = '', privada = false } = Astro.props;
 const inicio = intro ? '' : base;
 ---
 
@@ -26,6 +28,8 @@ const inicio = intro ? '' : base;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
+    {privada && <meta name="robots" content="noindex, nofollow" />}
+    {privada && <meta name="referrer" content="no-referrer" />}
     <meta name="theme-color" content="#0b0b14" />
     <meta name="google-site-verification" content="YKpOhasPxf4LakkUbWVmI5d-3Z1G4QuOwMMw4jAMy3E" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />

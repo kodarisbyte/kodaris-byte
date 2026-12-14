@@ -718,3 +718,17 @@ html.com-intro .linha > span { transform: translateY(105%); }
 .pessoa-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; color: var(--texto-suave); font-size: .9rem; text-decoration: none; transition: color .2s; }
 .pessoa-link svg { width: 1em; height: 1em; fill: currentColor; }
 .pessoa-link:hover { color: var(--lavanda-clara); }
+
+/* ===== Avaliação do atendimento (/avaliar) ===== */
+.aval { min-height: 78svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: calc(var(--header-h) + 40px) 0 60px; }
+.aval-caixa { width: min(640px, 100%); margin: 0 auto; }
+.aval h1 { font-size: clamp(1.4rem, 3.4vw, 2.2rem); font-weight: 300; margin: 0 0 10px; }
+.aval-sub { color: var(--texto-suave); margin: 0 0 28px; }
+.aval-notas { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 8px; }
+.aval-notas .orc-chip span { display: grid; place-items: center; padding: 0; aspect-ratio: 1; font-variant-numeric: tabular-nums; }
+.aval-legenda { display: flex; justify-content: space-between; font-size: .85rem; color: var(--texto-suave); margin: 10px 2px 24px; }
+.aval .orc-pe { margin-top: 24px; }
+.aval-aviso a { color: var(--lavanda-clara); }
+@media (max-width: 560px) {
+  .aval-notas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
