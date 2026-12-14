@@ -1,9 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Publicado em GitHub Pages: https://kodarisbyte.github.io/kodaris-byte/
-// Com domínio próprio, troque `site` e remova `base`.
+// Publicado em GitHub Pages com domínio próprio: https://kodarisbyte.com.br/
+// (o antigo kodarisbyte.github.io/kodaris-byte/ redireciona para cá)
 export default defineConfig({
-  site: 'https://kodarisbyte.github.io',
-  base: '/kodaris-byte',
+  site: 'https://kodarisbyte.com.br',
 });

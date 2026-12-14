@@ -27,7 +27,7 @@ Nunca usou Git? Comece pelo [guia de workflow](CONTRIBUTING.md): instalação, d
 ```bash
 cd site
 npm install
-npm run dev      # http://localhost:4321/kodaris-byte/
+npm run dev      # http://localhost:4321/
 npm run build    # gera site/dist
 ```
 
