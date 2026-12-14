@@ -631,13 +631,15 @@ html.com-intro .linha > span { transform: translateY(105%); }
 .orc-aceite { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0 24px; font-size: .9rem; color: var(--texto-suave); }
 .orc-aceite input { margin-top: .3em; accent-color: var(--lavanda-clara); }
 .orc-aceite a { color: var(--lavanda-clara); }
+.orc-robo:not(:empty) { margin: -8px 0 20px; }
+.orc-robo iframe { border-radius: 12px; }
 .orc-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .orc-pe .btn { border: 0; cursor: pointer; }
 .orc-erro { color: #f0a0b8; font-size: .9rem; }
 .orc-ok { padding: 22px 24px; border-radius: 18px; background: rgb(11 11 20 / .55); border: 1px solid rgb(200 184 232 / .3); }
 .orc-ok strong { display: block; font-family: var(--f-display); font-weight: 400; font-size: 1.25rem; margin-bottom: 6px; }
 .orc-ok p { color: var(--texto-suave); }
-.orc-enviado .orc-campos, .orc-enviado .orc-aceite, .orc-enviado .orc-pe { display: none; }
+.orc-enviado .orc-campos, .orc-enviado .orc-aceite, .orc-enviado .orc-robo, .orc-enviado .orc-pe { display: none; }
 .contato-ou { margin: 36px 0 14px; color: var(--texto-suave); font-size: .95rem; }
 .contato-canais .btn { font-size: .9rem; padding: .7em 1.1em; }
 .contato-canais .btn-primario { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
