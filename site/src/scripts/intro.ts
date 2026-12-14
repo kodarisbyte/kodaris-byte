@@ -74,15 +74,16 @@ export function iniciarIntro() {
     tl = gsap.timeline({ onComplete: terminar });
     if (location.search.includes('debug')) (window as any).__kbIntro = { tl, video };
     tl
-      // 1. encolhe no centro e o fundo da intro some, revelando o site
+      // 1. encolhe no centro, ainda sobre o fundo escuro (o site só aparece quando o K sai do meio,
+      //    para ele não ficar por cima do slogan)
       .to(logo, { scale: 0.42, duration: 1.1, ease: 'power3.inOut' }, 0)
-      .to(intro, { backgroundColor: 'rgba(11, 11, 20, 0)', duration: 1.0, ease: 'power2.inOut' }, 0.15)
-      .to('.hero-aura', { opacity: 1, duration: 1.6, ease: 'power1.out' }, 0.4)
-      .to('.linha > span', { y: 0, duration: 1.0, ease: 'power4.out', stagger: 0.12 }, 0.55)
-      .call(avisarHero, [], 0.55)
-      .to('.hero-pe', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 1.05)
-      // 2. vai para o canto superior esquerdo
+      // 2. vai para o canto superior esquerdo e, junto, o fundo some e o site aparece
       .to(logo, { x: dx, y: dy, scale: escalaFinal, duration: 1.0, ease: 'power3.inOut' }, 1.25)
+      .to(intro, { backgroundColor: 'rgba(11, 11, 20, 0)', duration: 0.9, ease: 'power2.inOut' }, 1.4)
+      .to('.hero-aura', { opacity: 1, duration: 1.6, ease: 'power1.out' }, 1.5)
+      .to('.linha > span', { y: 0, duration: 1.0, ease: 'power4.out', stagger: 0.12 }, 1.75)
+      .call(avisarHero, [], 1.75)
+      .to('.hero-pe', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 2.15)
       .to('.topo > .wrap > *', { opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.08 }, 1.75)
       .set(pular, { autoAlpha: 0 }, 1.25)
       // 3. a logo pousa na marca do topo e gira como moeda até mostrar o K
