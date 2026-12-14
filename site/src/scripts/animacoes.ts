@@ -19,6 +19,7 @@ export function iniciarAnimacoes() {
   iniciarServicos();
   iniciarNotebook();
   iniciarVideos();
+  iniciarEquipe();
   iniciarRevelar();
   iniciarMoedaHover();
   iniciarBotoesMagneticos();
@@ -558,5 +559,90 @@ function iniciarRevelar() {
   if (reduzMovimento()) return;
   gsap.utils.toArray<HTMLElement>('.revelar').forEach((el) => {
     gsap.from(el, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  });
+}
+
+// ===================================================================
+// "Quem faz": cards sobem, a foto se monta a partir de bytes (como o K do hero),
+// etiquetas pulam uma a uma; no mouse, brilho + leve inclinação 3D; K da marca ao fundo
+// ===================================================================
+
+/** Grade de "bytes" sobre a foto que some em ordem aleatória conforme p vai de 0 a 1. */
+function bytesDaFoto(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d');
+  const n = 11;
+  const ordem = Array.from({ length: n * n }, () => Math.random());
+  const cores = Array.from({ length: n * n }, () => (Math.random() > 0.7 ? '#d9ccf5' : Math.random() > 0.5 ? '#aa88dd' : '#6c4bd1'));
+  const montar = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+  };
+  const desenhar = (p: number) => {
+    if (!ctx) return;
+    const w = canvas.width, h = canvas.height, lado = w / n;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < n * n; i++) {
+      // cada byte some numa janela de 25% a partir do seu sorteio
+      const v = 1 - Math.min(1, Math.max(0, (p - ordem[i] * 0.75) / 0.25));
+      if (v <= 0) continue;
+      const t = lado * (0.55 + 0.45 * v);
+      const x = (i % n) * lado + (lado - t) / 2, y = Math.floor(i / n) * lado + (lado - t) / 2;
+      ctx.globalAlpha = v;
+      ctx.fillStyle = cores[i];
+      ctx.fillRect(x, y, t, t);
+    }
+  };
+  montar();
+  desenhar(0);
+  return { desenhar };
+}
+
+function iniciarEquipe() {
+  const secao = document.querySelector<HTMLElement>('#equipe');
+  const lista = secao?.querySelector<HTMLElement>('.equipe');
+  if (!secao || !lista) return;
+  const cards = gsap.utils.toArray<HTMLElement>('.pessoa', lista);
+
+  // brilho que segue o cursor e inclinação 3D (só com mouse)
+  if (temMouse() && !reduzMovimento()) {
+    cards.forEach((card) => {
+      gsap.set(card, { transformPerspective: 900 });
+      const rx = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3.out' });
+      const ry = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3.out' });
+      const sobe = gsap.quickTo(card, 'y', { duration: 0.5, ease: 'power3.out' });
+      const foto = card.querySelector<HTMLElement>('.pessoa-foto');
+      const fx = foto ? gsap.quickTo(foto, 'x', { duration: 0.6, ease: 'power3.out' }) : null;
+      const fy = foto ? gsap.quickTo(foto, 'y', { duration: 0.6, ease: 'power3.out' }) : null;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        rx(-py * 8); ry(px * 8); sobe(-6);
+        fx?.(px * 10); fy?.(py * 10);
+      });
+      card.addEventListener('pointerleave', () => { rx(0); ry(0); sobe(0); fx?.(0); fy?.(0); });
+    });
+  }
+
+  if (reduzMovimento()) return; // sem animação: o CSS mostra tudo pronto
+
+  // K da marca ao fundo: sobe mais devagar que a página e gira um pouco
+  const k = secao.querySelector<HTMLElement>('.equipe-k');
+  if (k) gsap.fromTo(k, { yPercent: 18, rotation: -8 }, { yPercent: -18, rotation: 6, ease: 'none', scrollTrigger: { trigger: secao, start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  lista.classList.add('equipe-animada');
+  cards.forEach((card, i) => {
+    const canvas = card.querySelector<HTMLCanvasElement>('.pessoa-bytes');
+    const bytes = canvas ? bytesDaFoto(canvas) : null;
+    const prog = { p: 0 };
+    const tl = gsap.timeline({ delay: i * 0.18, scrollTrigger: { trigger: lista, start: 'top 80%', once: true } });
+    tl.from(card, { y: 70, opacity: 0, duration: 0.9, ease: 'power3.out' })
+      .from(card.querySelector('.pessoa-foto'), { scale: 0.6, rotation: -90, duration: 0.9, ease: 'back.out(1.6)' }, 0.1)
+      .to(prog, { p: 1, duration: 1.1, ease: 'power1.inOut', onUpdate: () => bytes?.desenhar(prog.p), onComplete: () => canvas?.remove() }, 0.35)
+      .from(card.querySelectorAll('.pessoa-nome, .pessoa-papel'), { y: 16, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.5)
+      .from(card.querySelectorAll('.pessoa-areas li'), { scale: 0.6, opacity: 0, duration: 0.45, ease: 'back.out(2.2)', stagger: 0.06 }, 0.75)
+      .from(card.querySelector('.pessoa-link'), { opacity: 0, y: 8, duration: 0.5, ease: 'power2.out' }, 1.05);
   });
 }

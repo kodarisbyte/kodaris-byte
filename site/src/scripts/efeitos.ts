@@ -103,7 +103,7 @@ function iniciarRodape() {
   });
 }
 
-// 4 · Cursor: ponto que segue o mouse com atraso e mostra um rótulo
+// 4 · Cursor: ponto que acompanha o mouse sem atraso e mostra um rótulo
 function iniciarCursor() {
   if (!temMouse() || reduz()) return;
   document.documentElement.classList.add('cursor-ativo');
@@ -112,8 +112,7 @@ function iniciarCursor() {
   cursor.innerHTML = '<span class="cursor-rotulo"></span>';
   document.body.append(cursor);
   const rotulo = cursor.firstElementChild as HTMLElement;
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.27, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.27, ease: 'power3.out' });
+  const mover = (x: number, y: number) => { cursor.style.transform = `translate3d(${x}px, ${y}px, 0) scale(var(--escala, 1))`; };
 
   const rotulos: [string, string][] = [
     ['.notebook-tampa', 'Próxima'],
@@ -122,7 +121,7 @@ function iniciarCursor() {
   ];
   let estado = '';
   window.addEventListener('pointermove', (e) => {
-    xTo(e.clientX); yTo(e.clientY);
+    mover(e.clientX, e.clientY);
     cursor.classList.add('visivel');
     const alvo = e.target as Element;
     const achado = rotulos.find(([sel]) => alvo.closest(sel));
@@ -134,6 +133,6 @@ function iniciarCursor() {
     rotulo.textContent = novo.startsWith('rotulo:') ? novo.slice(7) : '';
   });
   document.addEventListener('pointerleave', () => cursor.classList.remove('visivel'));
-  window.addEventListener('pointerdown', () => gsap.to(cursor, { scale: 0.8, duration: 0.15 }));
-  window.addEventListener('pointerup', () => gsap.to(cursor, { scale: 1, duration: 0.3, ease: 'back.out(3)' }));
+  window.addEventListener('pointerdown', () => gsap.to(cursor, { '--escala': 0.8, duration: 0.15 }));
+  window.addEventListener('pointerup', () => gsap.to(cursor, { '--escala': 1, duration: 0.3, ease: 'back.out(3)' }));
 }

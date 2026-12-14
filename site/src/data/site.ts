@@ -129,3 +129,42 @@ export const telasExtras: Record<string, Tela[]> = {
     { src: 'seguros/tela/nova-apolice.webp', nome: 'Nova apólice' },
   ],
 };
+
+// Equipe (seção "Quem faz"). Fotos em public/media/equipe, quadradas 480px.
+export const equipe = [
+  {
+    nome: 'Leonardo Muniz',
+    papel: 'Liderança e estratégia',
+    areas: ['Visão da empresa', 'Gestão da equipe', 'Decisões estratégicas', 'Clientes', 'Crescimento'],
+    foto: 'leo.webp',
+    linkedin: 'https://www.linkedin.com/in/leonardo-fernandes-577b54296/',
+  },
+  {
+    nome: 'Matheus Pepe',
+    papel: 'Liderança técnica',
+    areas: ['Arquitetura', 'Backend', 'Revisão de código', 'Segurança'],
+    foto: 'matheus.webp',
+    linkedin: 'https://www.linkedin.com/in/matheus-pepe26/',
+  },
+  {
+    nome: 'Rafael Dias',
+    papel: 'Desenvolvedor Frontend e integração',
+    areas: ['Interfaces', 'Responsividade', 'Integrações', 'Funcionalidades'],
+    foto: 'rafael.webp',
+    linkedin: 'https://www.linkedin.com/in/rafael-oliveira-675656446/',
+  },
+  {
+    nome: 'Kaio Côrtes',
+    papel: 'Design e Marketing',
+    areas: ['Marca e experiência', 'UI/UX', 'Identidade visual', 'Divulgação'],
+    foto: 'kaio.webp',
+    linkedin: 'https://www.linkedin.com/in/kaio-c%C3%B4rtes-do-valle-309793356/',
+  },
+  {
+    nome: 'João Gabriel',
+    papel: 'Comercial e Operações',
+    areas: ['Negócios e execução', 'Prospecção', 'Propostas', 'Cronogramas', 'Relacionamento'],
+    foto: 'joao.webp',
+    // sem LinkedIn por enquanto: o card mostra "Fale com a gente" no lugar
+  },
+] as { nome: string; papel: string; areas: string[]; foto: string; linkedin?: string }[];
