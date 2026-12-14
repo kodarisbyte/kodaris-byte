@@ -616,7 +616,10 @@ html.com-intro .linha > span { transform: translateY(105%); }
 .orc-campo input::placeholder, .orc-campo textarea::placeholder { color: #8a83a3; }
 .orc-campo input:focus, .orc-campo textarea:focus, .orc-select-btn:focus-visible, .orc-select.aberto .orc-select-btn { outline: none; border-color: var(--lavanda-clara); background: rgb(11 11 20 / .8); }
 .orc-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.orc-chip input { position: absolute; opacity: 0; pointer-events: none; }
+/* o radio fica escondido dentro do próprio chip; sem o position: relative ele herdava
+   width: 100% da tela e deixava a página mais larga (lado direito deslocado ao recarregar) */
+.orc-chip { position: relative; }
+.orc-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .orc-chip span {
   display: inline-block; padding: .55em 1.15em; border-radius: 999px; cursor: pointer;
   border: 1px solid rgb(200 184 232 / .25); color: var(--texto); transition: background-color .2s, border-color .2s, color .2s;
