@@ -58,7 +58,7 @@ npm install
 npm run dev
 ```
 
-4. Abra no navegador o endereço que aparecer (normalmente http://localhost:4321/kodaris-byte/).
+4. Abra no navegador o endereço que aparecer (normalmente http://localhost:4321/).
 
 O `npm install` só precisa ser feito na primeira vez (ou quando alguém adicionar uma biblioteca nova). Para parar o site, clique no terminal e aperte `Ctrl + C`.
 

@@ -1,5 +1,5 @@
 # Publica o site (pasta site/) no GitHub Pages a cada merge na main.
-# Endereço: https://kodarisbyte.github.io/kodaris-byte/
+# Endereço: https://kodarisbyte.com.br/
 name: Publicar site
 
 on:
