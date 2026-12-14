@@ -133,7 +133,7 @@ export const telasExtras: Record<string, Tela[]> = {
 // Equipe (seção "Quem faz"). Fotos em public/media/equipe, quadradas 480px.
 export const equipe = [
   {
-    nome: 'Leonardo Muniz',
+    nome: 'Leonardo Fernandes',
     papel: 'Liderança e estratégia',
     areas: ['Visão da empresa', 'Gestão da equipe', 'Decisões estratégicas', 'Clientes', 'Crescimento'],
     foto: 'leo.webp',
