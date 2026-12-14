@@ -1,6 +1,6 @@
 ---
 // Pedido de orçamento: vira um caso no #atendimentos do Discord (mesmo destino do bot do Instagram).
-import { base, orcamentoUrl } from '../data/site';
+import { base, orcamentoUrl, turnstileSiteKey } from '../data/site';
 
 const tipos = ['App', 'Site', 'Sistema', 'Outro'];
 const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei'];
@@ -56,6 +56,9 @@ const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei
     <span>Concordo com o uso destes dados para responder ao meu pedido (<a href={`${base}privacidade/`}>Política de Privacidade</a>).</span>
   </label>
 
+  <!-- Turnstile: só aparece se a Cloudflare desconfiar do visitante; a maioria nem vê. -->
+  <div class="orc-robo cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-language="pt-br" data-appearance="interaction-only" data-size="flexible"></div>
+
   <div class="orc-pe">
     <button class="btn btn-primario" type="submit">Enviar pedido</button>
     <p class="orc-erro" role="alert" hidden></p>
@@ -67,6 +70,7 @@ const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei
   </div>
 </form>
 
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
   // ---- seletor próprio (listbox) ----
   for (const sel of document.querySelectorAll<HTMLElement>('[data-select]')) {
@@ -136,11 +140,16 @@ const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei
         return;
       }
       erro.hidden = true;
-      const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
-      dados.aceite = (form.elements.namedItem('aceite') as HTMLInputElement).checked;
+      let enviado = false;
       botao.disabled = true;
       botao.textContent = 'Enviando…';
       try {
+        // Se a checagem antirrobô ainda não terminou, espera até 8 s por ela.
+        const ts = (window as unknown as { turnstile?: { getResponse(el: Element): string | undefined } }).turnstile;
+        const widget = form.querySelector('.cf-turnstile');
+        for (let i = 0; ts && widget && !ts.getResponse(widget) && i < 40; i++) await new Promise((r) => setTimeout(r, 200));
+        const dados = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
+        dados.aceite = (form.elements.namedItem('aceite') as HTMLInputElement).checked;
         const r = await fetch(form.dataset.url!, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -151,6 +160,7 @@ const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei
           throw new Error(corpo.erro || 'Não conseguimos enviar agora. Tente de novo ou fale pelo Direct do Instagram.');
         }
         form.classList.add('orc-enviado');
+        enviado = true;
         form.querySelector<HTMLElement>('.orc-ok')!.hidden = false;
       } catch (e) {
         erro.textContent = e instanceof TypeError
@@ -158,6 +168,10 @@ const prazos = ['Até 1 mês', '1 a 3 meses', 'Mais de 3 meses', 'Ainda não sei
           : (e as Error).message;
         erro.hidden = false;
       } finally {
+        // O token do Turnstile vale uma vez só: depois de uma tentativa que falhou, pede outro.
+        const ts = (window as unknown as { turnstile?: { reset(el: Element): void } }).turnstile;
+        const widget = form.querySelector('.cf-turnstile');
+        if (!enviado && ts && widget) ts.reset(widget);
         botao.disabled = false;
         botao.textContent = 'Enviar pedido';
       }

@@ -13,6 +13,9 @@ export const instagramDM = 'https://ig.me/m/kodarisbyte';
 
 // Formulário de orçamento → bot de atendimento (Cloudflare Worker) → #atendimentos no Discord
 export const orcamentoUrl = 'https://kodaris-atendimento.lock-system-api.workers.dev/site/orcamento';
+// Turnstile (antirrobô da Cloudflare) no formulário. A chave do site é pública; a secreta fica só no Worker.
+// Em dev usa a chave de teste da Cloudflare (sempre passa), porque a real só vale em kodarisbyte.com.br.
+export const turnstileSiteKey = import.meta.env.DEV ? '1x00000000000000000000AA' : '0x4AAAAAAGvvzmqYi2LpLCwO';
 
 // Ícones (paths SVG 24x24, preenchidos com currentColor)
 export const icones = {
