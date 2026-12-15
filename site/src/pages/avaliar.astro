@@ -1,0 +1,134 @@
+---
+// Pesquisa de satisfação: a equipe manda ao cliente o link /avaliar/?t=<token> depois de fechar o caso.
+// O token identifica o caso no bot (GET mostra o nome; POST grava a nota e posta no #avaliações do Discord).
+import Base from '../layouts/Base.astro';
+import { avaliacaoUrl, instagram, mailto } from '../data/site';
+
+const notas = Array.from({ length: 11 }, (_, n) => n);
+---
+
+<Base titulo="Avalie o seu atendimento | Kodaris Byte" descricao="Conte como foi o seu atendimento com a Kodaris Byte." caminho="avaliar/" privada>
+  <section class="aval">
+    <div class="wrap aval-caixa" data-avaliar data-url={avaliacaoUrl}>
+      <p class="aval-sub" data-estado="carregando" role="status">Carregando…</p>
+
+      <form class="orc" data-estado="form" novalidate hidden>
+        <h1 data-titulo>Olá! Como foi o seu atendimento com a Kodaris Byte?</h1>
+        <p class="aval-sub" data-projeto hidden></p>
+
+        <fieldset class="orc-campo">
+          <legend>Sua nota</legend>
+          <div class="aval-notas">
+            {notas.map((n) => (
+              <label class="orc-chip"><input type="radio" name="nota" value={n} required /><span>{n}</span></label>
+            ))}
+          </div>
+          <div class="aval-legenda" aria-hidden="true"><span>0 = muito ruim</span><span>10 = excelente</span></div>
+        </fieldset>
+
+        <label class="orc-campo">
+          <span>Quer contar mais? (opcional)</span>
+          <textarea name="comentario" maxlength="1000" rows="4" placeholder="O que foi bom, o que podemos melhorar…"></textarea>
+        </label>
+
+        <div class="orc-pe">
+          <button class="btn btn-primario" type="submit">Enviar avaliação</button>
+          <p class="orc-erro" role="alert" hidden></p>
+        </div>
+      </form>
+
+      <div class="orc-ok" data-estado="enviado" role="status" hidden>
+        <strong>Obrigado pela avaliação! 💜</strong>
+        <p>Sua resposta chegou para a equipe da Kodaris.</p>
+      </div>
+
+      <div class="orc-ok" data-estado="respondida" role="status" hidden>
+        <strong>Você já avaliou este atendimento. Obrigado!</strong>
+      </div>
+
+      <div class="orc-ok aval-aviso" data-estado="invalido" role="status" hidden>
+        <strong>Este link de avaliação não é válido.</strong>
+        <p>Fale com a gente pelo <a href={instagram}>Instagram</a> ou por <a href={mailto}>e-mail</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const caixa = document.querySelector<HTMLElement>('[data-avaliar]')!;
+  const url = caixa.dataset.url!;
+  const token = new URLSearchParams(location.search).get('t') ?? '';
+  const form = caixa.querySelector<HTMLFormElement>('form')!;
+  const erro = form.querySelector<HTMLElement>('.orc-erro')!;
+  const botao = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+  const mostrar = (estado: string) => {
+    for (const el of caixa.querySelectorAll<HTMLElement>('[data-estado]')) el.hidden = el.dataset.estado !== estado;
+  };
+
+  async function iniciar() {
+    let estado = 'invalido';
+    if (token) {
+      try {
+        const r = await fetch(`${url}?t=${encodeURIComponent(token)}`);
+        if (r.ok) {
+          const d = (await r.json()) as { nome: string | null; tipo: string; respondida: boolean };
+          if (d.nome) form.querySelector('[data-titulo]')!.textContent = `Olá, ${d.nome}! Como foi o seu atendimento com a Kodaris Byte?`;
+          const projeto = form.querySelector<HTMLElement>('[data-projeto]')!;
+          projeto.textContent = `Projeto: ${d.tipo}`;
+          projeto.hidden = false;
+          estado = d.respondida ? 'respondida' : 'form';
+        } else if (r.status !== 404) estado = 'form-erro';
+      } catch {
+        estado = 'form-erro';
+      }
+    }
+    // Só mexe na página depois que ela apareceu (senão a transição entre páginas é cancelada).
+    await (window as unknown as { kbRevelada?: Promise<void> }).kbRevelada;
+    if (estado === 'form-erro') {
+      mostrar('carregando');
+      caixa.querySelector('[data-estado=carregando]')!.textContent = 'Não conseguimos carregar agora. Recarregue a página em instantes.';
+      return;
+    }
+    mostrar(estado);
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const nota = form.querySelector<HTMLInputElement>('input[name=nota]:checked');
+    if (!nota) {
+      erro.textContent = 'Escolha uma nota de 0 a 10.';
+      erro.hidden = false;
+      return;
+    }
+    erro.hidden = true;
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          t: token,
+          nota: Number(nota.value),
+          comentario: (form.elements.namedItem('comentario') as HTMLTextAreaElement).value,
+        }),
+      });
+      if (r.ok) return mostrar('enviado');
+      if (r.status === 409) return mostrar('respondida');
+      if (r.status === 404) return mostrar('invalido');
+      const corpo = (await r.json().catch(() => ({}))) as { erro?: string };
+      throw new Error(r.status === 400 && corpo.erro ? corpo.erro : 'falha');
+    } catch (e) {
+      erro.textContent = e instanceof Error && e.message !== 'falha' && !(e instanceof TypeError)
+        ? e.message
+        : 'Não conseguimos enviar agora. Tente de novo em instantes.';
+      erro.hidden = false;
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'Enviar avaliação';
+    }
+  });
+
+  iniciar();
+</script>
