@@ -25,7 +25,7 @@ jobs:
       - uses: withastro/action@v6
         with:
           path: ./site
-          node-version: 22
+          node-version: ">=22.23.4 <23" # mínimo exigido pelo Astro 7
 
   deploy:
     needs: build
