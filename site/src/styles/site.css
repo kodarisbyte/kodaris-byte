@@ -685,8 +685,8 @@ html.com-intro .linha > span { transform: translateY(105%); }
 
 /* Quem faz */
 .equipe { list-style: none; margin: 40px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
-.equipe > .pessoa { flex: 0 1 calc((100% - 2 * 28px) / 3); min-width: 240px; }
-@media (max-width: 820px) { .equipe > .pessoa { flex-basis: calc((100% - 28px) / 2); } }
+.equipe > .pessoa { flex: 0 1 calc((100% - 3 * 28px) / 4); min-width: 0; }
+@media (max-width: 1100px) { .equipe > .pessoa { flex-basis: calc((100% - 28px) / 2); } }
 @media (max-width: 560px) { .equipe > .pessoa { flex-basis: 100%; } }
 .pessoa { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 22px 26px; border-radius: 24px; background: linear-gradient(160deg, rgb(168 152 200 / .08), rgb(255 255 255 / .02)); border: 1px solid rgb(200 184 232 / .14); transition: border-color .3s; }
 .pessoa:hover { border-color: rgb(200 184 232 / .35); }
