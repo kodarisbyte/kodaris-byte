@@ -715,7 +715,8 @@ html.com-intro .linha > span { transform: translateY(105%); }
 .pessoa-papel { margin: 6px 0 0; color: var(--lavanda-clara); font-weight: 500; }
 .pessoa-areas { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .pessoa-areas li { font-size: .82rem; color: var(--texto-suave); padding: .35em .8em; border-radius: 999px; border: 1px solid rgb(200 184 232 / .18); background: rgb(255 255 255 / .03); }
-.pessoa-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; color: var(--texto-suave); font-size: .9rem; text-decoration: none; transition: color .2s; }
+.pessoa-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: auto; padding-top: 12px; }
+.pessoa-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--texto-suave); font-size: .9rem; text-decoration: none; transition: color .2s; }
 .pessoa-link svg { width: 1em; height: 1em; fill: currentColor; }
 .pessoa-link:hover { color: var(--lavanda-clara); }
 

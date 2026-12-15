@@ -143,9 +143,10 @@ export const equipe = [
   {
     nome: 'Leonardo Fernandes',
     papel: 'Liderança e estratégia',
-    areas: ['Visão da empresa', 'Gestão da equipe', 'Decisões estratégicas', 'Clientes', 'Crescimento'],
+    areas: ['Visão da empresa', 'Gestão da equipe', 'Redes sociais', 'Decisões estratégicas', 'Clientes e crescimento'],
     foto: 'leo.webp',
     linkedin: 'https://www.linkedin.com/in/leonardo-fernandes-577b54296/',
+    github: 'https://github.com/leonardo18fer-hub',
   },
   {
     nome: 'Matheus Pepe',
@@ -153,19 +154,22 @@ export const equipe = [
     areas: ['Arquitetura', 'Backend', 'Revisão de código', 'Segurança'],
     foto: 'matheus.webp',
     linkedin: 'https://www.linkedin.com/in/matheus-pepe26/',
+    github: 'https://github.com/mello2601',
   },
   {
     nome: 'Rafael Dias',
-    papel: 'Desenvolvedor Frontend e integração',
-    areas: ['Interfaces', 'Responsividade', 'Integrações', 'Funcionalidades'],
+    papel: 'Comunicação e Frontend',
+    areas: ['Frontend e integração', 'Interfaces', 'Responsividade', 'Integrações', 'Funcionalidades'],
     foto: 'rafael.webp',
     linkedin: 'https://www.linkedin.com/in/rafael-oliveira-675656446/',
+    github: 'https://github.com/RafaelOLV-dev',
   },
   {
     nome: 'Kaio Côrtes',
     papel: 'Design e Marketing',
-    areas: ['Marca e experiência', 'UI/UX', 'Identidade visual', 'Divulgação'],
+    areas: ['Marca e experiência', 'Vídeos das redes sociais', 'UI/UX', 'Identidade visual', 'Divulgação'],
     foto: 'kaio.webp',
     linkedin: 'https://www.linkedin.com/in/kaio-c%C3%B4rtes-do-valle-309793356/',
+    github: 'https://github.com/kaio-cortes',
   },
-] as { nome: string; papel: string; areas: string[]; foto: string; linkedin?: string }[];
+] as { nome: string; papel: string; areas: string[]; foto: string; linkedin?: string; github?: string }[];

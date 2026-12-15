@@ -643,6 +643,6 @@ function iniciarEquipe() {
       .to(prog, { p: 1, duration: 1.1, ease: 'power1.inOut', onUpdate: () => bytes?.desenhar(prog.p), onComplete: () => canvas?.remove() }, 0.35)
       .from(card.querySelectorAll('.pessoa-nome, .pessoa-papel'), { y: 16, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.5)
       .from(card.querySelectorAll('.pessoa-areas li'), { scale: 0.6, opacity: 0, duration: 0.45, ease: 'back.out(2.2)', stagger: 0.06 }, 0.75)
-      .from(card.querySelector('.pessoa-link'), { opacity: 0, y: 8, duration: 0.5, ease: 'power2.out' }, 1.05);
+      .from(card.querySelector('.pessoa-links'), { opacity: 0, y: 8, duration: 0.5, ease: 'power2.out' }, 1.05);
   });
 }
