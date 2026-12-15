@@ -168,11 +168,4 @@ export const equipe = [
     foto: 'kaio.webp',
     linkedin: 'https://www.linkedin.com/in/kaio-c%C3%B4rtes-do-valle-309793356/',
   },
-  {
-    nome: 'João Gabriel',
-    papel: 'Comercial e Operações',
-    areas: ['Negócios e execução', 'Prospecção', 'Propostas', 'Cronogramas', 'Relacionamento'],
-    foto: 'joao.webp',
-    // sem LinkedIn por enquanto: o card mostra "Fale com a gente" no lugar
-  },
 ] as { nome: string; papel: string; areas: string[]; foto: string; linkedin?: string }[];
