@@ -5,7 +5,7 @@ export const media = (f: string) => `${base}media/${f}`;
 export const logoK = 'M328 314 421 251 421 456 345 532 345 558 354 558 602 308 736 308 484 553 509 553 542 520 549 520 750 724 618 724 427 527 421 527 421 697 328 770Z';
 
 // Contatos da empresa
-export const email = 'kodarisbyte@gmail.com';
+export const email = 'contato@kodarisbyte.com.br';
 export const mailto = `mailto:${email}?subject=${encodeURIComponent('Projeto pelo site da Kodaris Byte')}`;
 export const linkedin = 'https://www.linkedin.com/company/kodarisbyte/';
 export const instagram = 'https://www.instagram.com/kodarisbyte/';
