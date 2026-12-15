@@ -25,9 +25,10 @@ const atualizada = '15 de dezembro de 2026';
     <div class="wrap"><div class="priv">
       <h2>1. Quem somos</h2>
       <p>
-        A Kodaris Byte é uma empresa de desenvolvimento de software de Niterói, RJ. Somos a responsável (controladora)
+        A Kodaris Byte é uma equipe de desenvolvimento de software de Niterói, RJ. Somos a responsável (controladora)
         pelos dados descritos aqui, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
-        Fale com a gente pelo e-mail <a href={mailto}>{email}</a>.
+        Para qualquer assunto de privacidade, fale com a gente pelo e-mail <a href={mailto}>{email}</a>. As mensagens
+        enviadas para esse endereço passam pela Cloudflare e chegam à nossa caixa no Gmail, do Google.
       </p>
 
       <h2>2. Visitando o site</h2>
@@ -47,24 +48,25 @@ const atualizada = '15 de dezembro de 2026';
       <p>
         Quando você envia o formulário “Vamos conversar sobre o seu projeto?”, tratamos o nome, o e-mail ou WhatsApp, o
         tipo de projeto, a descrição do que você precisa e o prazo que você informou. Para evitar spam, guardamos também
-        uma versão embaralhada (<em>hash</em>) do endereço IP de quem enviou, que não permite chegar ao IP original e é
-        apagada automaticamente em 1 dia.
+        uma versão embaralhada (<em>hash</em>) do endereço IP de quem enviou, feita com uma chave secreta que não fica no
+        banco de dados. Ela é apagada automaticamente em até 2 dias.
       </p>
       <p>
         Também para barrar robôs, a página carrega a verificação <strong>Turnstile, da Cloudflare</strong>. Ela analisa
         sinais técnicos do navegador (como endereço IP, tipo de navegador e o comportamento na página) para dizer se quem
-        está enviando é uma pessoa; quase sempre isso acontece sem você ver nada. Esses dados vão direto para a
-        Cloudflare, que os usa só para essa checagem, conforme a política de privacidade dela. Nós recebemos apenas o
-        resultado (passou ou não passou).
+        está enviando é uma pessoa; quase sempre isso acontece sem você ver nada. Esses dados vão para a
+        Cloudflare, que os usa para essa checagem e também para melhorar a própria detecção de robôs, conforme o <a
+        href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">aviso de privacidade do
+        Turnstile</a>. Da análise, usamos apenas o resultado (passou ou não passou).
       </p>
       <p>
         Depois do atendimento, podemos enviar um link para você avaliar como foi. Se responder, guardamos a nota e o
-        comentário junto com o seu pedido, para melhorar o atendimento; só a equipe da Kodaris vê.
+        comentário junto com o seu pedido, para melhorar o atendimento. Responder é opcional.
       </p>
       <p>
-        <strong>Para quê, quem vê e por quanto tempo:</strong> igual ao atendimento pelo Instagram (seção 4): só para
-        responder ao seu pedido e preparar uma proposta, com o aceite que você marca no formulário. O pedido passa pela
-        Cloudflare, onde fica o nosso banco de dados, e pelo Discord, onde a equipe recebe o caso.
+        <strong>Para quê:</strong> responder ao seu pedido e preparar uma proposta. A base legal é o procedimento
+        preliminar a um contrato, a seu pedido (art. 7º, V, da LGPD). Para barrar spam e melhorar o atendimento, a base é
+        o legítimo interesse (art. 7º, IX). Quem mais vê, onde os dados ficam e por quanto tempo estão na seção 5.
       </p>
 
       <h2>4. Atendimento pelo Instagram (Direct)</h2>
@@ -84,19 +86,27 @@ const atualizada = '15 de dezembro de 2026';
         publicidade, não criamos perfis e não tomamos decisões automatizadas sobre você: o assistente só faz as perguntas
         e quem responde de fato é uma pessoa da equipe.
       </p>
+      <h2>5. Quem mais vê, onde os dados ficam e por quanto tempo</h2>
+      <p>Não vendemos seus dados. Para operar o atendimento, eles passam por estes serviços:</p>
+      <ul>
+        <li><strong>Cloudflare:</strong> recebe o formulário e roda o assistente e o nosso banco de dados, que hoje fica nos Estados Unidos;</li>
+        <li><strong>Discord:</strong> onde a equipe recebe e acompanha o caso. Guarda os dados nos Estados Unidos e pode usar servidores em outros países;</li>
+        <li><strong>Meta (Instagram):</strong> por onde passa a conversa do Direct;</li>
+        <li><strong>Google (Gmail):</strong> quando a conversa é por e-mail.</li>
+      </ul>
       <p>
-        <strong>Quem mais vê:</strong> os dados passam pelos serviços que usamos para operar o atendimento, que agem em
-        nosso nome: a Meta (Instagram), por onde a conversa acontece; a Cloudflare, onde o assistente e o banco de
-        dados rodam; e o Discord, onde a equipe recebe o resumo do caso. Esses serviços podem guardar dados fora do
-        Brasil, com as garantias previstas na LGPD. Não vendemos nem compartilhamos seus dados com mais ninguém.
+        Por isso, seus dados podem sair do Brasil. Esses serviços também podem tratar dados por conta própria, conforme a
+        política de privacidade de cada um.
       </p>
       <p>
-        <strong>Por quanto tempo:</strong> enquanto durar o atendimento e a eventual relação comercial que vier dele.
-        Registros técnicos para evitar mensagens duplicadas são apagados automaticamente em 7 dias. A conversa em si
-        continua no Instagram até você ou nós a apagarmos por lá.
+        <strong>Por quanto tempo:</strong> guardamos o pedido enquanto durar o atendimento e por 12 meses depois que o
+        caso é fechado. Passado esse prazo, ele é apagado automaticamente do nosso banco de dados e do Discord. Conversas
+        com o assistente que não viraram um pedido são apagadas depois de 12 meses paradas. Registros técnicos para evitar
+        mensagens duplicadas são apagados em até 8 dias. Se fecharmos um contrato, os documentos dele são guardados à
+        parte, pelo prazo que a lei exigir. A conversa em si continua no Instagram até você ou nós a apagarmos por lá.
       </p>
 
-      <h2 id="exclusao">5. Como pedir a exclusão dos seus dados</h2>
+      <h2 id="exclusao">6. Como pedir a exclusão dos seus dados</h2>
       <p>Você pode pedir para apagarmos os dados do atendimento a qualquer momento, de um destes jeitos:</p>
       <ul>
         <li>mande <strong>“apagar meus dados”</strong> no <a href={instagramDM} target="_blank" rel="noopener">Direct do @kodarisbyte</a>; ou</li>
@@ -104,25 +114,29 @@ const atualizada = '15 de dezembro de 2026';
       </ul>
       <p>
         Apagamos os registros do atendimento do nosso banco de dados e do Discord em até 15 dias e confirmamos para
-        você. Se tivermos que guardar algo por obrigação legal (por exemplo, dados de um contrato fechado), avisamos o quê
+        você. Cópias de segurança automáticas do banco podem durar até 30 dias depois disso. Se tivermos que guardar algo por obrigação legal (por exemplo, dados de um contrato fechado), avisamos o quê
         e por quê. As mensagens que ficam na sua caixa do Instagram você mesmo pode apagar pelo aplicativo.
       </p>
 
-      <h2>6. Seus direitos</h2>
+      <h2>7. Seus direitos</h2>
       <p>
-        Pela LGPD, você pode pedir a confirmação de que tratamos seus dados, acesso a eles, correção, exclusão,
-        portabilidade e informações sobre com quem foram compartilhados, além de revogar o consentimento quando ele for a
-        base do tratamento. Basta escrever para <a href={mailto}>{email}</a>. Você também pode reclamar à Autoridade
+        O art. 18 da LGPD garante que você possa pedir, de graça: a confirmação de que tratamos seus dados; acesso a eles;
+        correção; anonimização, bloqueio ou exclusão do que for desnecessário ou irregular; portabilidade; e informações
+        sobre com quem foram compartilhados. Você também pode se opor a um uso que considere irregular e, quando a base
+        for o consentimento, recusar ou revogar.
+      </p>
+      <p>
+        Basta escrever para <a href={mailto}>{email}</a>: respondemos em até 15 dias. Você também pode reclamar à Autoridade
         Nacional de Proteção de Dados (ANPD).
       </p>
 
-      <h2>7. Segurança</h2>
+      <h2>8. Segurança</h2>
       <p>
         Os dados trafegam com criptografia (HTTPS), o acesso ao banco é restrito à equipe e as mensagens recebidas do
         Instagram são conferidas por assinatura digital antes de serem processadas.
       </p>
 
-      <h2>8. Mudanças nesta política</h2>
+      <h2>9. Mudanças nesta política</h2>
       <p>
         Se mudarmos a forma como tratamos seus dados, atualizamos esta página e a data no topo.
       </p>
