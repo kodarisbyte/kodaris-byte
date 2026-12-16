@@ -73,7 +73,7 @@ export function montarSinais(secao: HTMLElement) {
     tocar();
   }
   /** baixa o segundo vídeo antes de a pessoa virar o celular */
-  const adiantarSolucao = () => { if (!poupar) videos[1].preload = 'auto'; };
+  const adiantarSolucao = () => { if (!poupar && videos[1].preload !== 'auto') videos[1].preload = 'auto'; };
 
   function som(ligado: boolean) {
     videos.forEach((v, i) => { v.muted = !ligado || i !== lado; v.volume = Number(volume.value); });

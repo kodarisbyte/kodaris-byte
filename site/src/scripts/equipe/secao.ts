@@ -129,15 +129,17 @@ export function montarSecao(secao: HTMLElement) {
   }, { passive: true });
   const esperar = async (pode: () => boolean) => { while (!pode()) await new Promise((r) => setTimeout(r, 100)); };
   const semRolar = (ms: number) => performance.now() - rolouEm > ms;
+  /** com um vídeo na tela, o 3D escondido disputaria a placa com ele */
+  const semVideo = () => Array.from(document.querySelectorAll('video')).every((v) => v.paused);
 
   /** O card se prepara antes de a seção aparecer ou, se a pessoa chegou direto nela, depois da entrada. */
   const paginaParada = (ms = 450) => esperar(() => {
-    const longe = !visivel, assentada = dentro && performance.now() - entrouEm > 3400;
+    const longe = !visivel && semVideo(), assentada = dentro && performance.now() - entrouEm > 3400;
     return semRolar(ms) && !card.aberto && (longe || assentada);
   });
 
   async function ligar3D() {
-    await esperar(() => visivel || semRolar(250));
+    await esperar(() => visivel || (semRolar(250) && semVideo()));
     try {
       holograma = criarHolograma(canvas, imagens);
     } catch (e) {

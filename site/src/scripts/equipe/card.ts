@@ -572,11 +572,10 @@ export function criarCard() {
     tela.style.cssText = '';
     c3.limpa();
     if (!pegarCena()) return; // a calibração mostrou que o aparelho não aguenta
-    let completo = false;
-    while (!completo) {
+    // interrompido também adianta parte do trabalho: insistir sem fim só pesaria na página
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
       await parada(900);
-      if (jaAbriu) return;
-      completo = await ensaiarAbertura(c3, ficha);
+      if (jaAbriu || await ensaiarAbertura(c3, ficha)) return;
     }
   }
 
