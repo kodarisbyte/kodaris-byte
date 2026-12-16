@@ -50,6 +50,7 @@ const inicio = intro ? '' : base;
         var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var vista = false;
         try { vista = sessionStorage.getItem('kb-intro') === '1'; } catch (e) {}
+        document.documentElement.classList.add('js');
         if (!reduz) document.documentElement.classList.add('anima');
         if (intro && !reduz && !vista) document.documentElement.classList.add('com-intro');
       })();
