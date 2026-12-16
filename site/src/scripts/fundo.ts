@@ -65,9 +65,10 @@ function iniciarCampoDeBytes(canvas: HTMLCanvasElement | null) {
     // no hero o K de bytes é o destaque: o campo só aparece depois de sair dele
     const entrada = Math.min(1, Math.max(0, (rol - h * 0.3) / (h * 0.5)));
     if (entrada === 0) return;
+    const parado = reduz();
     for (const p of pontos) {
       const y = (((p.y - rol * p.z * 0.35) % h) + h) % h;
-      const brilho = reduz() ? 0.5 : 0.5 + 0.5 * Math.sin(tempo / 900 + p.t);
+      const brilho = parado ? 0.5 : 0.5 + 0.5 * Math.sin(tempo / 900 + p.t);
       const lado = 1 + p.z * 2.2;
       ctx.fillStyle = `rgba(190, 160, 240, ${(0.1 + 0.32 * p.z) * (0.4 + 0.6 * brilho) * entrada})`;
       ctx.fillRect(p.x, y, lado, lado);

@@ -62,7 +62,7 @@ function iniciarFaixa() {
   let direcao = -1;
   let extra = 0;
   window.addEventListener('resize', () => { largura = copia.offsetWidth; });
-  ScrollTrigger.create({
+  const passagem = ScrollTrigger.create({
     trigger: '.faixa',
     start: 'top bottom',
     end: 'bottom top',
@@ -72,6 +72,7 @@ function iniciarFaixa() {
     },
   });
   gsap.ticker.add((_t, dt) => {
+    if (!passagem.isActive) return; // fora da tela, mexer nela faz o navegador refazer a página toda a cada quadro
     extra *= 0.94;
     x += direcao * (0.9 + extra) * (dt / 16.67);
     if (x <= -largura) x += largura;
@@ -116,7 +117,9 @@ function iniciarCursor() {
 
   const rotulos: [string, string][] = [
     ['.notebook-tampa', 'Próxima'],
-    ['.celular-video', 'Som'],
+    ['.celular-video, .sn-cel', 'Som'],
+    ['.equipe-foto', 'Abrir'],
+    ['.ficha-tampa', 'Próxima'],
     ['a, button, [role="button"], input', ''],
   ];
   let estado = '';

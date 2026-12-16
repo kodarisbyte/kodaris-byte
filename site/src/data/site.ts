@@ -139,7 +139,32 @@ export const telasExtras: Record<string, Tela[]> = {
 };
 
 // Equipe (seção "Quem faz"). Fotos em public/media/equipe, quadradas 480px.
-export const equipe = [
+// Foto nova? Atualize também o contorno dela em scripts/equipe/contornos.ts.
+export interface ProjetoDaPessoa {
+  tipo: string;
+  contexto: string;
+  nome: string;
+  texto: string;
+  telas: Tela[];
+  /** url completa (abre em outra aba) ou caminho a partir da base do site */
+  link?: { url: string; texto: string };
+  aviso?: string;
+}
+export interface Pessoa {
+  nome: string;
+  papel: string;
+  areas: string[];
+  foto: string;
+  linkedin?: string;
+  github?: string;
+  projetos?: ProjetoDaPessoa[];
+}
+
+// Telas em public/media/equipe/projetos/<slug>-1.webp, -2, -3 (1200 px de largura), na ordem dos nomes.
+const telasDe = (slug: string, ...nomes: string[]): Tela[] => nomes.map((nome, i) => ({ src: `equipe/projetos/${slug}-${i + 1}.webp`, nome }));
+const telasDoCase = (slug: string): Tela[] => projetos.find((p) => p.slug === slug)?.telas ?? [];
+
+export const equipe: Pessoa[] = [
   {
     nome: 'Leonardo Fernandes',
     papel: 'Liderança e estratégia',
@@ -147,6 +172,26 @@ export const equipe = [
     foto: 'leo.webp',
     linkedin: 'https://www.linkedin.com/in/leonardo-fernandes-577b54296/',
     github: 'https://github.com/leonardo18fer-hub',
+    projetos: [
+      {
+        tipo: 'Site educativo', contexto: 'Projeto pessoal', nome: 'O Peregrino',
+        texto: 'Um diário de leitura do livro de John Bunyan: mapa da jornada, capítulos lidos, anotações e progresso salvo no navegador.',
+        telas: telasDe('o-peregrino', 'Início', 'Mapa', 'Capítulos'),
+        link: { url: 'https://leonardo18fer-hub.github.io/', texto: 'Ver o site' },
+      },
+      {
+        tipo: 'Site educativo', contexto: 'Projeto pessoal', nome: 'A Arte da Guerra',
+        texto: 'Os 13 capítulos de Sun Tzu explicados em uma página imersiva, com citações e contexto histórico.',
+        telas: telasDe('a-arte-da-guerra', 'Início', 'Sobre', 'Capítulos'),
+        link: { url: 'https://github.com/leonardo18fer-hub/A-arte-da-guerra', texto: 'Ver no GitHub' },
+      },
+      {
+        tipo: 'Site educativo', contexto: 'Projeto pessoal', nome: 'O Príncipe',
+        texto: 'Análise interativa dos 26 capítulos de Maquiavel, com resumos, temas e citações.',
+        telas: telasDe('o-principe', 'Início', 'Autor', 'Capítulos'),
+        link: { url: 'https://github.com/leonardo18fer-hub/O-principe-site', texto: 'Ver no GitHub' },
+      },
+    ],
   },
   {
     nome: 'Matheus Pepe',
@@ -155,6 +200,33 @@ export const equipe = [
     foto: 'matheus.webp',
     linkedin: 'https://www.linkedin.com/in/matheus-pepe26/',
     github: 'https://github.com/mello2601',
+    projetos: [
+      {
+        tipo: 'Sistema desktop', contexto: 'Corretora de seguros', nome: 'Gestão de Seguros',
+        texto: 'Programa para Windows que funciona offline: apólices, renovações por urgência e comissões no lugar das planilhas.',
+        telas: telasDoCase('gestao-de-seguros'),
+        link: { url: 'projetos/gestao-de-seguros/', texto: 'Ver o case completo' },
+        aviso: 'Dados fictícios',
+      },
+      {
+        tipo: 'App desktop', contexto: 'Em desenvolvimento (alpha)', nome: 'Lock System',
+        texto: 'App para jogadores de Deadlock: sugere builds contra os heróis inimigos, analisa partidas e mostra timers por cima do jogo.',
+        telas: telasDe('lock-system', 'Build', 'Heróis', 'Perfil'),
+        link: { url: 'https://github.com/mello2601/lock-system-releases', texto: 'Ver no GitHub' },
+      },
+      {
+        tipo: 'Site e orçamento online', contexto: 'Projeto conceito', nome: 'Oficina Modelo',
+        texto: 'Site para oficina mecânica com vídeo 3D no topo e orçamento em 4 etapas, com a estimativa na hora.',
+        telas: telasDe('oficina-modelo', 'Início', 'Serviços', 'Estimativa'),
+        aviso: 'Marca fictícia',
+      },
+      {
+        tipo: 'E-commerce', contexto: 'Projeto conceito', nome: 'Aroma Café',
+        texto: 'Loja de uma cafeteria com cardápio por categorias, busca em tempo real e carrinho.',
+        telas: telasDe('aroma-cafe', 'Início', 'Cardápio', 'Carrinho'),
+        link: { url: 'https://e-shop-aroma-cafe.vercel.app', texto: 'Ver o site' },
+      },
+    ],
   },
   {
     nome: 'Rafael Dias',
@@ -163,6 +235,14 @@ export const equipe = [
     foto: 'rafael.webp',
     linkedin: 'https://www.linkedin.com/in/rafael-oliveira-675656446/',
     github: 'https://github.com/RafaelOLV-dev',
+    projetos: [
+      {
+        tipo: 'Sistema de gestão', contexto: 'UNA Comunicação', nome: 'ERP UNA',
+        texto: 'JOBs, prazos e financeiro da agência em um só lugar, no navegador, no Windows e no celular.',
+        telas: telasDoCase('erp-una'),
+        link: { url: 'projetos/erp-una/', texto: 'Ver o case completo' },
+      },
+    ],
   },
   {
     nome: 'Kaio Côrtes',
@@ -172,4 +252,4 @@ export const equipe = [
     linkedin: 'https://www.linkedin.com/in/kaio-c%C3%B4rtes-do-valle-309793356/',
     github: 'https://github.com/kaio-cortes',
   },
-] as { nome: string; papel: string; areas: string[]; foto: string; linkedin?: string; github?: string }[];
+];
