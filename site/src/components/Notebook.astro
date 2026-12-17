@@ -1,14 +1,15 @@
 ---
 // Notebook com as telas do sistema passando (script: iniciarNotebook em animacoes.ts)
-import { media, type Projeto } from '../data/site';
-interface Props { projeto: Projeto; grande?: boolean }
-const { projeto: p, grande = false } = Astro.props;
+import { media } from '../data/site';
+import type { Projeto } from '../data/projetos';
+interface Props { projeto: Projeto }
+const { projeto: p } = Astro.props;
 ---
-<figure class:list={['notebook', { 'notebook-grande': grande }]} style={`view-transition-name: notebook-${p.slug}`}>
+<figure class="notebook" style={`view-transition-name: notebook-${p.slug}`}>
   <div class="notebook-tampa">
     <div class="notebook-tela">
       {p.telas.map((t, i) => (
-        <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} width="1600" height="838" loading={grande ? 'eager' : 'lazy'} decoding="async" class:list={['notebook-img', { ativa: i === 0 }]} />
+        <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} width="1600" height="838" loading="lazy" decoding="async" class:list={['notebook-img', { ativa: i === 0 }]} />
       ))}
       {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
     </div>

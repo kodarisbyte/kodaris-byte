@@ -1,0 +1,41 @@
+---
+// História de um projeto: telas de um lado, as 4 partes do outro.
+// Fica dentro da lista de /projetos/; com JavaScript, scripts/espiral/historia.ts mostra uma cópia em tela cheia.
+import Nitidez from './Nitidez.astro';
+import { base, media } from '../data/site';
+import { partesDaHistoria, partidas, type Projeto } from '../data/projetos';
+interface Props { projeto: Projeto }
+const { projeto: p } = Astro.props;
+const partida = partidas[p.partida];
+---
+<article class="hist">
+  <div class="hist-visual">
+    <div class="hist-janela">
+      {p.telas.map((t, i) => <img src={media(t.src)} alt={`Tela ${t.nome} de ${p.nome}`} width="1200" height="629" loading="lazy" decoding="async" class:list={{ ativa: i === 0 }} />)}
+      {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
+    </div>
+    <div class="hist-abas">{p.telas.map((t, i) => <button type="button" class:list={{ ativa: i === 0 }}>{t.nome}</button>)}</div>
+    {p.nota && <p class="hist-nota">{p.nota}</p>}
+  </div>
+
+  <div class="hist-texto">
+    <p class="case-meta"><span>{p.tipo}</span> {p.origem}</p>
+    <h3 class="hist-nome">{p.nome}</h3>
+    <p class="hist-selo"><Nitidez n={partida.nitidez} />{partida.selo}</p>
+    <ol class="hist-partes">
+      {partesDaHistoria(p).map((x) => (
+        <li data-n={x.n}>
+          <Nitidez n={x.n} />
+          <h4>{x.titulo}</h4>
+          <p>{x.texto}</p>
+        </li>
+      ))}
+    </ol>
+    <ul class="hist-tec" aria-label="Tecnologias">{p.tecnologias.map((t) => <li>{t}</li>)}</ul>
+    <div class="hist-acoes">
+      <a class="btn btn-primario" href={`${base}#contato`}>Contar a minha ideia</a>
+      {p.modulos && <a class="btn btn-linha" href={`${base}projetos/${p.slug}/`}>Ver o case completo</a>}
+      {p.link && <a class="btn btn-linha" href={p.link.url} target="_blank" rel="noopener">{p.link.texto}</a>}
+    </div>
+  </div>
+</article>

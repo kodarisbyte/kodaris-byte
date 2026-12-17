@@ -119,14 +119,15 @@ function iniciarCursor() {
     ['.notebook-tampa', 'Próxima'],
     ['.celular-video, .sn-cel', 'Som'],
     ['.equipe-foto', 'Abrir'],
-    ['.ficha-tampa', 'Próxima'],
+    ['.caso .hist-janela', 'Girar'],
+    ['.cp-caso .hist-janela', ''],
+    ['.ficha-tampa, .hist-palco .hist-janela', 'Próxima'],
+    ['.esp-tela.sobre-carta', 'Abrir'],
     ['a, button, [role="button"], input', ''],
   ];
   let estado = '';
-  window.addEventListener('pointermove', (e) => {
-    mover(e.clientX, e.clientY);
-    cursor.classList.add('visivel');
-    const alvo = e.target as Element;
+  let x = 0, y = 0;
+  const avaliar = (alvo: Element) => {
     const achado = rotulos.find(([sel]) => alvo.closest(sel));
     const novo = achado ? (achado[1] ? `rotulo:${achado[1]}` : 'link') : '';
     if (novo === estado) return;
@@ -134,7 +135,15 @@ function iniciarCursor() {
     cursor.classList.toggle('cursor-link', novo === 'link');
     cursor.classList.toggle('cursor-com-rotulo', novo.startsWith('rotulo:'));
     rotulo.textContent = novo.startsWith('rotulo:') ? novo.slice(7) : '';
+  };
+  window.addEventListener('pointermove', (e) => {
+    x = e.clientX; y = e.clientY;
+    mover(x, y);
+    cursor.classList.add('visivel');
+    avaliar(e.target as Element);
   });
+  // a tela mudou debaixo do mouse parado (ex.: abriu uma janela): confere o que está ali agora
+  window.addEventListener('kb:cursor', () => avaliar(document.elementFromPoint(x, y) ?? document.body));
   document.addEventListener('pointerleave', () => cursor.classList.remove('visivel'));
   window.addEventListener('pointerdown', () => gsap.to(cursor, { '--escala': 0.8, duration: 0.15 }));
   window.addEventListener('pointerup', () => gsap.to(cursor, { '--escala': 1, duration: 0.3, ease: 'back.out(3)' }));

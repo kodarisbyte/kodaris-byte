@@ -1,0 +1,82 @@
+---
+// /projetos/: a espiral 3D com todos os projetos e a lista completa embaixo (dados em src/data/projetos.ts).
+// Sem JavaScript, sem WebGL ou com "reduzir movimento", a lista sozinha dá conta de tudo.
+import '../../styles/espiral.css';
+import Base from '../../layouts/Base.astro';
+import Historia from '../../components/Historia.astro';
+import Nitidez from '../../components/Nitidez.astro';
+import { base, media } from '../../data/site';
+import { partidas, projetos, type Partida } from '../../data/projetos';
+
+// o que a espiral precisa saber de cada tela
+const cartas = projetos.map((p) => ({
+  slug: p.slug, nome: p.nome, tipo: p.tipo, partida: p.partida,
+  telas: p.telas.map((_, i) => media(`projetos/${p.slug}-${i + 1}.webp`)),
+}));
+---
+
+<Base titulo="Projetos | Kodaris Byte" descricao="Sites, apps e sistemas da Kodaris Byte, do problema à solução: como conduzimos cada projeto, de quem não sabe por onde começar a quem já sabe o que quer." caminho="projetos/">
+  <section class="esp" aria-labelledby="esp-titulo" data-cartas={JSON.stringify(cartas)}>
+    <div class="esp-palco">
+      <canvas class="esp-tela" aria-hidden="true"></canvas>
+      <div class="esp-centro">
+        <h1 class="esp-titulo" id="esp-titulo">Como está a sua ideia?</h1>
+        <p class="esp-sub">Escolha uma resposta e veja projetos que começaram assim.</p>
+        <div class="esp-respostas" role="group" aria-labelledby="esp-titulo">
+          {(Object.keys(partidas) as Partida[]).map((k) => (
+            <button type="button" aria-pressed="false" data-partida={k} data-fala={partidas[k].fala}>
+              <Nitidez n={partidas[k].nitidez} />{partidas[k].resposta}
+            </button>
+          ))}
+        </div>
+        <p class="esp-fala" aria-live="polite"></p>
+      </div>
+      <p class="esp-dica" aria-hidden="true"></p>
+    </div>
+  </section>
+
+  <section class="secao lista" aria-labelledby="lista-titulo">
+    <div class="wrap">
+      <h2 class="secao-titulo" id="lista-titulo">Todos os projetos</h2>
+      <div class="lista-itens">
+        {projetos.map((p) => (
+          <details id={p.slug} data-partida={p.partida}>
+            <summary>
+              <span class="lista-nome">{p.nome}</span>
+              <span class="lista-tipo">{p.tipo}<small>{p.origem}</small></span>
+              <span class="lista-selo"><Nitidez n={partidas[p.partida].nitidez} />{partidas[p.partida].selo}</span>
+            </summary>
+            <Historia projeto={p} />
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="wrap">
+      <div class="contato-in lista-fim">
+        <div>
+          <h2 class="contato-titulo">Em que ponto está a sua ideia?</h2>
+          <p class="contato-sub">Pode ser uma frase solta ou uma lista pronta de funções. Conte como está hoje, e respondemos com os próximos passos e uma estimativa.</p>
+          <a class="btn btn-primario" href={`${base}#contato`}>Contar a minha ideia</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Carrega os scripts só depois que a página nova aparece: código rodando antes
+    // disso cancela a transição entre páginas (@view-transition).
+    (window as unknown as { kbRevelada: Promise<void> }).kbRevelada.then(async () => {
+      const { iniciarAnimacoes } = await import('../../scripts/animacoes');
+      const { iniciarFundo } = await import('../../scripts/fundo');
+      const { iniciarEfeitos } = await import('../../scripts/efeitos');
+      const { iniciarEspiral } = await import('../../scripts/espiral');
+      iniciarAnimacoes();
+      iniciarFundo();
+      iniciarEfeitos();
+      iniciarEspiral();
+    });
+  </script>
+</Base>

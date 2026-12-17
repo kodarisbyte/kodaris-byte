@@ -1,0 +1,236 @@
+/* /projetos/ (pages/projetos/index.astro + scripts/espiral/).
+   1. espiral 3D com a pergunta no centro   2. lista   3. história de um projeto   4. história em 3D
+   As partes 3 e 4 servem também à página do case (pages/projetos/[slug].astro), que tem a parte 5. */
+
+.nitidez { width: 1.5em; height: 1.5em; flex: none; fill: currentColor; }
+
+/* ---------- 1 · espiral ---------- */
+/* base: sem JavaScript, sem WebGL ou com movimento reduzido, só a pergunta em cima da lista */
+.esp { position: relative; }
+.esp-centro { padding: calc(var(--header-h) + clamp(48px, 10vh, 110px)) var(--gutter) clamp(40px, 7vh, 72px); text-align: center; }
+.esp-tela, .esp-dica { display: none; }
+html:not(.js) :is(.esp-sub, .esp-respostas) { display: none; }
+
+.esp-titulo { font-size: clamp(1.75rem, 3.5vw, 3.3rem); font-weight: 300; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.esp-sub { margin-top: .9em; color: #c6c0d4; }
+.esp-fala { max-width: 56ch; margin: 18px auto 0; color: var(--texto); text-wrap: pretty; }
+.esp-fala:empty { display: none; }
+.esp-respostas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.esp-respostas button {
+  display: inline-flex; align-items: center; gap: .65em; padding: .62em 1.25em .62em .95em;
+  border: 1px solid rgb(200 184 232 / .34); border-radius: 999px; background: rgb(17 14 28 / .82);
+  color: var(--texto); font: 500 1rem/1.2 var(--f-texto); cursor: pointer; transition: background-color .25s, border-color .25s, color .25s;
+}
+.esp-respostas button .nitidez { color: var(--lavanda-clara); transition: color .25s; }
+.esp-respostas button:hover { border-color: var(--lavanda-clara); background: #241c3c; }
+.esp-respostas button[aria-pressed='true'] { background: var(--lavanda-clara); border-color: var(--lavanda-clara); color: var(--noite); }
+.esp-respostas button[aria-pressed='true'] .nitidez { color: var(--noite); }
+.esp-respostas button:focus-visible { border-radius: 999px; }
+.esp-respostas .esp-todos { display: none; padding-inline: 1.1em; border-color: transparent; background: none; color: var(--lavanda-clara); }
+.respondida .esp-todos { display: inline-flex; }
+.respondida .esp-sub { display: none; }
+
+/* 3D: o palco fica preso enquanto a página rola e a rolagem gira a espiral */
+html.anima .esp:not(.sem-3d) { height: 210svh; }
+html.anima .esp:not(.sem-3d) .esp-palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+html.anima .esp:not(.sem-3d) .esp-tela { position: absolute; left: 0; top: 0; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+html.anima .esp-tela.arrastando { cursor: grabbing; }
+html.anima .esp-tela.sobre-carta { cursor: pointer; }
+html.anima .esp:not(.sem-3d) .esp-centro {
+  position: absolute; left: 0; right: 0; top: calc(50% + var(--header-h) / 2); width: min(1120px, 100%); margin: auto; padding: 0 var(--gutter);
+  translate: 0 -50%; pointer-events: none;
+}
+html.anima .esp:not(.sem-3d) .esp-centro.respondida { top: calc(var(--header-h) + 18px); translate: none; }
+html.anima .esp:not(.sem-3d) .esp-centro button { pointer-events: auto; }
+/* sombra atrás da pergunta: o fundo da espiral passa por ali */
+html.anima .esp:not(.sem-3d) .esp-centro::before {
+  content: ''; position: absolute; z-index: -1; inset: -60px 2%;
+  background: radial-gradient(closest-side, rgb(11 11 20 / .94), rgb(11 11 20 / .74) 55%, transparent);
+}
+html.anima .esp:not(.sem-3d) .esp-dica { display: block; position: absolute; left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); padding: .4em 1.1em; border-radius: 999px; background: rgb(11 11 20 / .84); text-align: center; color: #c6c0d4; font-size: .92rem; line-height: 1.4; pointer-events: none; }
+/* solto por cima da página enquanto uma carta voa até a história */
+.esp-solta { display: block; position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; }
+
+@media (max-width: 760px) {
+  html.anima .esp:not(.sem-3d) .esp-centro::before { inset: -56px -22%; }
+  .esp-sub { font-size: .95rem; line-height: 1.4; }
+  .esp-respostas { gap: 8px; margin-top: 18px; }
+  .esp-respostas button { font-size: .95rem; padding: .56em 1.1em .56em .85em; }
+  .esp-fala { font-size: .98rem; line-height: 1.45; margin-top: 14px; }
+  .respondida .esp-respostas { gap: 6px; }
+  .respondida .esp-respostas button { font-size: .86rem; }
+}
+
+/* ---------- 2 · lista ---------- */
+.lista { background: linear-gradient(var(--noite), transparent 220px); }
+.lista-itens details { border-top: 1px solid var(--linha); transition: opacity .4s; }
+.lista-itens details:last-child { border-bottom: 1px solid var(--linha); }
+.lista-itens details.fora { opacity: .42; }
+.lista-itens details.fora:is(:hover, :focus-within) { opacity: 1; }
+.lista-itens summary {
+  display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(0, 3.4fr); align-items: center; gap: 8px 32px;
+  padding: clamp(18px, 2.6vh, 28px) 4px; cursor: pointer; list-style: none;
+}
+.lista-itens summary::-webkit-details-marker { display: none; }
+.lista-nome { font: 300 clamp(1.5rem, 3.1vw, 2.7rem)/1.1 var(--f-display); letter-spacing: -.03em; transition: color .3s, translate .45s cubic-bezier(.2, .8, .2, 1); }
+.lista-tipo { line-height: 1.4; }
+.lista-tipo small { display: block; color: var(--texto-suave); font-size: .9rem; }
+.lista-selo { display: flex; align-items: center; gap: .7em; color: var(--lavanda-clara); font-size: .95rem; }
+.lista-itens summary:hover .lista-nome, .lista-itens summary:focus-visible .lista-nome { color: var(--lavanda-clara); translate: 12px 0; }
+.lista-itens details > .hist { padding: 12px 0 56px; }
+.lista-fim { grid-template-columns: minmax(0, 1fr); }
+.lista-fim .contato-titulo { max-width: 17ch; }
+@media (max-width: 760px) {
+  .lista-itens summary { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lista-tipo small { display: inline; margin-left: .7em; }
+}
+
+/* ---------- 3 · história ---------- */
+.hist { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 4.5vw, 76px); align-items: start; }
+.hist-visual { position: sticky; top: calc(var(--header-h) + 12px); }
+.hist-janela { position: relative; aspect-ratio: 1200 / 629; overflow: hidden; border-radius: 16px; background: var(--superficie); cursor: pointer; }
+.hist-janela img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .6s; }
+.hist-janela img.ativa { opacity: 1; }
+.hist-abas { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; }
+.hist-abas button { padding: 4px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--texto-suave); font: inherit; font-size: .95rem; cursor: pointer; transition: color .25s; }
+.hist-abas button:hover { color: var(--texto); }
+.hist-abas .ativa { color: var(--lavanda-clara); border-color: var(--lavanda-clara); }
+.hist-nota { margin-top: 18px; max-width: 60ch; color: var(--texto-suave); font-size: .9rem; }
+.hist .case-meta { margin-bottom: 18px; }
+.hist-nome { font-size: clamp(2rem, 3.7vw, 3.5rem); font-weight: 300; line-height: 1.04; letter-spacing: -.035em; }
+.hist-selo { display: flex; align-items: center; gap: .7em; margin-top: 16px; color: var(--lavanda-clara); }
+.hist-partes { list-style: none; margin: clamp(28px, 4.5vh, 44px) 0 0; padding: 0; }
+.hist-partes > li { position: relative; padding: 0 0 clamp(22px, 3.4vh, 32px) 58px; }
+.hist-partes .nitidez { position: absolute; left: 0; top: -4px; width: 34px; height: 34px; color: var(--lavanda); }
+.hist-partes > li:last-child .nitidez { color: var(--lavanda-clara); }
+.hist-partes > li:not(:last-child)::after { content: ''; position: absolute; left: 16px; top: 42px; bottom: 10px; width: 1px; background: linear-gradient(var(--violeta), rgb(122 95 176 / .15)); }
+.hist-partes h4 { margin: 0 0 8px; font: 400 1.12rem/1.3 var(--f-display); color: var(--lavanda-clara); }
+.hist-partes p { color: #d6d0e3; max-width: 58ch; text-wrap: pretty; }
+.hist-tec { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; }
+.hist-tec li { padding: .34em .9em; border: 1px solid rgb(200 184 232 / .24); border-radius: 999px; color: #cdc6dc; font-size: .88rem; }
+.hist-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 4vh, 36px); }
+html:not(.js) .hist-abas { display: none; }
+
+/* ---------- 4 · história em 3D (scripts/espiral/caso.ts) ---------- */
+/* a rolagem passa pelas estações; o palco fica preso e o canvas ocupa a tela toda por trás do texto */
+.hist-palco.em-3d { --lado: max(var(--gutter), calc(50% - 850px)); }
+.hist-palco.em-3d .hist-corpo { padding: 0; }
+.hist-palco.em-3d .hist-barra { background: none; }
+.caso { --abaixo: 84px; margin-top: calc(-1 * var(--header-h)); height: calc(var(--h, 100svh) * (1 + var(--passos, 3))); }
+.caso .caso-palco {
+  position: sticky; top: 0; height: var(--h, 100svh); overflow: hidden;
+  display: grid; grid-template: minmax(0, 1fr) var(--abaixo) / minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(40px, 5vw, 88px);
+  padding: var(--header-h) var(--lado) 0;
+}
+.caso .caso-tela { position: absolute; left: 0; top: 0; pointer-events: none; }
+.caso .caso-visual { position: relative; align-self: center; width: min(100%, (var(--h, 100svh) - var(--header-h) - var(--abaixo) - 130px) * 1.9); justify-self: center; }
+.caso .hist-janela { overflow: visible; background: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.caso .hist-janela img { opacity: 0; transition: none; pointer-events: none; }
+.caso .caso-pe { opacity: var(--abas, 1); }
+.caso .hist-abas { align-items: center; justify-content: center; margin-top: clamp(26px, 4.4vh, 44px); }
+.caso .notebook-aviso { position: static; background: rgb(168 152 200 / .16); color: #cdc6dc; font-size: .82rem; backdrop-filter: none; }
+.caso .hist-nota { margin: 12px auto 0; text-align: center; font-size: .84rem; max-width: 56ch; }
+
+.caso .caso-partes { position: relative; display: grid; align-items: center; min-height: 0; perspective: 1100px; }
+.caso .caso-parte { grid-area: 1 / 1; visibility: hidden; backface-visibility: hidden; pointer-events: none; }
+.caso .caso-capa { visibility: visible; }
+.caso .caso-parte.vez { pointer-events: auto; }
+.caso .caso-parte :is(h2, h3, h4) { margin: 0 0 .6em; font: 300 clamp(1.8rem, 3vw, 2.9rem)/1.08 var(--f-display); letter-spacing: -.035em; color: var(--lavanda-clara); }
+.caso .caso-parte > p:not([class]) { color: #e2ddec; font-size: clamp(1.08rem, 1.36vw, 1.32rem); line-height: 1.55; max-width: 46ch; text-wrap: pretty; }
+.caso .caso-parte .hist-tec { margin-top: 26px; }
+.caso .caso-parte .hist-acoes { margin-top: 26px; }
+.caso .hist-nome { font-size: clamp(2.1rem, 4.3vw, 4.2rem); }
+.caso .caso-convite { margin-top: clamp(22px, 4vh, 40px); color: var(--texto-suave); }
+.caso .caso-convite::before { content: ''; display: inline-block; width: 1px; height: 2.2em; margin-right: 1em; vertical-align: middle; background: linear-gradient(transparent, var(--lavanda-clara)); transform-origin: 50% 0; animation: caso-desce 1.8s ease-in-out infinite; }
+@keyframes caso-desce { 0% { transform: scaleY(0); } 60%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+/* as 4 partes, da ideia em blocos ao K nítido */
+.caso .caso-linha { --andou: 0; grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; }
+.caso .caso-linha::before, .caso .caso-linha::after { content: ''; position: absolute; z-index: -1; left: 20px; right: 20px; top: calc(50% - 6px); height: 1px; background: rgb(200 184 232 / .2); }
+.caso .caso-linha::after { background: var(--lavanda); transform: scaleX(var(--andou)); transform-origin: 0 50%; }
+.caso .caso-linha button { display: inline-flex; align-items: center; gap: .7em; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #100d1b; color: var(--texto-suave); font: 500 1rem/1.2 var(--f-texto); cursor: pointer; transition: color .3s; }
+.caso .caso-linha .nitidez { width: 1.7em; height: 1.7em; color: rgb(168 152 200 / .6); transition: color .3s; }
+.caso .caso-linha :is(button:hover, .foi) { color: #cdc6dc; }
+.caso .caso-linha .foi .nitidez { color: var(--lavanda); }
+.caso .caso-linha [aria-current] { color: var(--texto); }
+.caso .caso-linha [aria-current] .nitidez { color: var(--lavanda-clara); }
+
+.caso.apertado .caso-parte > p:not([class]) { font-size: 1rem; line-height: 1.45; }
+.caso.apertado .caso-parte :is(h2, h3, h4) { font-size: 1.5rem; }
+.caso.apertado .caso-parte :is(.hist-tec, .hist-acoes) { margin-top: 14px; gap: 8px; }
+.caso.apertado .btn { padding-block: .65em; }
+
+@media (max-width: 1000px) {
+  .caso { --abaixo: 68px; }
+  .caso .caso-palco { grid-template: auto minmax(0, 1fr) var(--abaixo) / minmax(0, 1fr); }
+  .caso .caso-visual { width: min(100%, (var(--h, 100svh) - var(--header-h)) * .62); padding-top: clamp(8px, (var(--h, 100svh) - 640px) * .2, 100px); }
+  .caso .hist-abas { margin-top: 20px; font-size: .95rem; gap: 4px 18px; }
+  .caso .hist-nota { display: none; }
+  .caso .caso-parte :is(h2, h3, h4) { font-size: clamp(1.55rem, 6.4vw, 2.2rem); margin-bottom: .45em; }
+  .caso .caso-linha button { padding: 0 8px; }
+  .caso .caso-linha button:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+html.hist-aberta { overflow: hidden; scrollbar-gutter: stable; }
+.hist-veu { display: none; position: fixed; inset: 0; z-index: 60; background: radial-gradient(90vmax 70vmax at 20% 10%, #1b1430, var(--noite) 62%); }
+.hist-palco { --lado: max(var(--gutter), calc(50% - 716px)); display: none; position: fixed; inset: 0; z-index: 62; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--violeta) transparent; }
+.hist-veu.visivel, .hist-palco.visivel { display: block; }
+.hist-barra { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: var(--header-h); padding: 0 var(--lado); background: linear-gradient(rgb(17 13 30) 78%, transparent); }
+.hist-barra > div { display: flex; gap: 8px; }
+.hist-barra button { display: inline-flex; align-items: center; gap: .5em; height: 44px; border: 1px solid rgb(200 184 232 / .26); border-radius: 999px; background: rgb(17 14 28 / .6); color: var(--texto); font: 500 .98rem/1 var(--f-texto); cursor: pointer; transition: border-color .25s, background-color .25s; }
+.hist-barra button:hover { border-color: var(--lavanda-clara); background: #241c3c; }
+.hist-barra button:focus-visible { border-radius: 999px; }
+.hist-barra svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hist-voltar { padding: 0 1.25em 0 .9em; }
+.hist-seta { width: 44px; justify-content: center; padding: 0; }
+.hist-corpo { padding: clamp(12px, 3vh, 36px) var(--lado) clamp(48px, 9vh, 96px); }
+
+@media (max-width: 1000px) {
+  .hist { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .hist-visual { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .lista-itens summary:hover .lista-nome { translate: none; } }
+
+/* ---------- 5 · página do case (/projetos/<slug>/) ---------- */
+/* a mesma história em 3D, levada pela rolagem da página, com os módulos do sistema dentro de "A solução" */
+.cp-caso.caso { --lado: max(var(--gutter), calc(50% - 850px)); margin-top: 0; }
+.cp-caso.caso .caso-palco { background: radial-gradient(90vmax 70vmax at 20% 10%, #1b1430, var(--noite) 62%); }
+.cp-caso.caso + section { position: relative; background: linear-gradient(var(--noite), transparent 220px); }
+/* até o 3D assumir, a primeira tela aparece parada no mesmo lugar */
+.cp-caso.caso.espera .hist-janela img { border-radius: 16px; }
+.cp-caso.caso.espera .hist-janela img.ativa { opacity: 1; }
+.cp-caso .cp-voltar { margin-bottom: clamp(18px, 3.4vh, 34px); }
+.cp-caso .case-meta { margin-bottom: 18px; }
+.caso .caso-conta { margin-bottom: .9em; color: var(--texto-suave); }
+.caso .caso-dupla h3 { font-size: clamp(1.3rem, 1.9vw, 1.8rem); line-height: 1.16; }
+.caso .caso-dupla p:not(.caso-conta) + h3 { margin-top: 1.25em; }
+.caso.apertado .caso-conta { margin-bottom: .3em; font-size: .92rem; }
+.caso.apertado .caso-dupla h3 { font-size: 1.2rem; }
+.caso.apertado .caso-dupla p:not(.caso-conta) + h3 { margin-top: .8em; }
+.cp-caso.apertado .cp-voltar, .cp-caso.apertado .case-meta { margin-bottom: 10px; }
+.cp-caso.apertado .hist-nome { font-size: 1.9rem; }
+.cp-caso.apertado .hist-selo { margin-top: 10px; }
+.cp-caso.apertado .caso-convite { margin-top: 10px; }
+.cp-caso.apertado :is(.hist-tec, .hist-acoes) { margin-top: 10px; }
+.cp-caso.apertado .hist-tec li { font-size: .82rem; }
+@media (max-width: 1000px) {
+  .cp-caso.caso .caso-pe { width: calc(100vw - 2 * var(--lado)); margin-left: 50%; translate: -50%; } /* mais abas que na janela: usam a largura da tela */
+  .cp-caso.apertado .caso-visual { width: min(100%, (var(--h, 100svh) - var(--header-h)) * .46); padding-top: 4px; }
+  .cp-caso.apertado .hist-abas { margin-top: 10px; font-size: .86rem; gap: 0 13px; }
+}
+
+/* sem 3D: a história lida de cima a baixo, com todas as telas à mostra */
+.cp-caso:not(.caso) .caso-palco { width: min(1280px, 100%); margin: auto; padding: calc(var(--header-h) + clamp(40px, 8vh, 88px)) var(--gutter) clamp(48px, 9vh, 96px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vh, 72px) clamp(32px, 6vw, 96px); }
+.cp-caso:not(.caso) .caso-partes { display: contents; }
+.cp-caso:not(.caso) :is(.caso-linha, .caso-convite, .hist-abas) { display: none; }
+.cp-caso:not(.caso) :is(.caso-capa, .caso-visual) { grid-column: 1 / -1; order: -1; }
+.cp-caso:not(.caso) .caso-capa { order: -2; }
+.cp-caso:not(.caso) .hist-nome { font-size: clamp(2.6rem, 8vw, 6.4rem); }
+.cp-caso:not(.caso) .hist-janela { aspect-ratio: auto; overflow: visible; background: none; cursor: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 20px; }
+.cp-caso:not(.caso) .hist-janela img { position: static; height: auto; aspect-ratio: 1200 / 629; opacity: 1; border-radius: 14px; }
+.cp-caso:not(.caso) .caso-parte :is(h2, h3) { margin-bottom: 14px; font: 400 1.4rem/1.2 var(--f-display); color: var(--lavanda-clara); }
+.cp-caso:not(.caso) .caso-parte > p:not([class]) { color: #d6d0e3; font-size: 1.12rem; max-width: 48ch; text-wrap: pretty; }
+.cp-caso:not(.caso) .caso-dupla p:not(.caso-conta) + h3 { margin-top: 1.2em; }
+.cp-caso:not(.caso) .caso-conta { margin-bottom: 6px; color: var(--texto-suave); font-size: .95rem; }
+.cp-caso:not(.caso) .hist-tec { margin-top: 20px; }
+@media (max-width: 760px) { .cp-caso:not(.caso) .caso-palco { grid-template-columns: minmax(0, 1fr); } }

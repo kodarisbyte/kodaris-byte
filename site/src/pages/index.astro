@@ -5,10 +5,15 @@ import Notebook from '../components/Notebook.astro';
 import FormOrcamento from '../components/FormOrcamento.astro';
 import Equipe from '../components/Equipe.astro';
 import Sinais from '../components/Sinais.astro';
-import { base, media, email, mailto, linkedin, instagramDM, icones, projetos, servicos } from '../data/site';
+import { base, media, email, mailto, linkedin, instagramDM, icones, servicos } from '../data/site';
+import { projetos } from '../data/projetos';
 
 // Reel do Instagram ao lado do formulário (sem som por padrão; o botão liga o áudio)
 const manifesto = { arquivo: 'manifesto', titulo: 'Sua ideia ainda é só uma ideia?', link: 'https://www.instagram.com/p/Dgq-QCcxuri/' };
+
+// a página mostra os destaques; o resto aparece no convite para /projetos/
+const destaques = projetos.filter((p) => p.destaque);
+const outros = projetos.filter((p) => !p.destaque);
 
 const etapas = [
   { titulo: 'Conversa', texto: 'Entendemos o seu negócio, o problema e o que precisa ficar pronto primeiro.' },
@@ -93,31 +98,38 @@ const etapas = [
         <div class="wrap">
           <h2 class="secao-titulo">Projetos</h2>
           <div class="cases">
-          {projetos.map((p) => (
+          {destaques.map((p) => (
             <article class="case">
               <div class="case-texto">
               <header class="case-topo">
-                <p class="case-meta"><span>{p.tipo}</span> {p.cliente}</p>
+                <p class="case-meta"><span>{p.tipo}</span> {p.origem}</p>
                 <h3 class="case-nome">{p.nome}</h3>
               </header>
               <div class="case-corpo">
                 <div>
-                  <h4>Antes</h4>
-                  <p>{p.antes}</p>
+                  <h4>O problema</h4>
+                  <p>{p.problema}</p>
                 </div>
                 <div>
-                  <h4>Depois</h4>
-                  <p>{p.depois}</p>
+                  <h4>A solução</h4>
+                  <p>{p.solucao}</p>
                 </div>
               </div>
-              <a class="case-link" href={`${base}projetos/${p.slug}/`}>Ver o case completo <span aria-hidden="true">→</span></a>
+              <a class="case-link" href={p.modulos ? `${base}projetos/${p.slug}/` : `${base}projetos/#${p.slug}`}>{p.modulos ? 'Ver o case completo' : 'Ver como conduzimos'} <span aria-hidden="true">→</span></a>
               </div>
               <Notebook projeto={p} />
             </article>
           ))}
           </div>
-          <p class="mais-cases">Novos cases chegando. Quer ver o seu aqui?
-            <a href="#contato">Fale com a gente.</a></p>
+          <a class="mais-projetos" href={`${base}projetos/`}>
+            <span class="mais-leque" aria-hidden="true">
+              {outros.map((p, i) => <img src={media(`projetos/${p.slug}-1.webp`)} alt="" width="960" height="503" loading="lazy" decoding="async" style={`--i: ${i - (outros.length - 1) / 2}`} />)}
+            </span>
+            <span class="mais-texto">
+              <span class="mais-titulo">Ver todos os projetos</span>
+              <span class="mais-sub">São {projetos.length} projetos, do problema à solução, numa espiral 3D.</span>
+            </span>
+          </a>
         </div>
       </section>
 

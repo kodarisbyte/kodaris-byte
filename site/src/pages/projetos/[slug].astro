@@ -1,42 +1,89 @@
 ---
-// Página de cada case: /projetos/<slug>/ (dados em src/data/site.ts)
+// Página de cada case: /projetos/<slug>/ (dados em src/data/projetos.ts, só os que têm `modulos`).
+// É a mesma história em 3D da janela de /projetos/, levada pela rolagem da página, com os módulos do
+// sistema entre "A solução" e "Como foi feito". O HTML já sai organizado em estações: scripts/espiral/case.ts
+// liga o 3D, e sem ele (sem JavaScript, sem WebGL, movimento reduzido) o mesmo HTML vira uma página comum.
+import '../../styles/espiral.css';
 import Base from '../../layouts/Base.astro';
-import Notebook from '../../components/Notebook.astro';
-import { base, media, mailto, instagramDM, icones, projetos, telasExtras, type Projeto } from '../../data/site';
+import Nitidez from '../../components/Nitidez.astro';
+import { base, media, mailto, instagramDM, icones } from '../../data/site';
+import { cases, partesDaHistoria, partidas, type Case } from '../../data/projetos';
 
 export function getStaticPaths() {
-  return projetos.map((projeto, i) => ({
+  return cases.map((projeto, i) => ({
     params: { slug: projeto.slug },
-    props: { projeto, proximo: projetos[(i + 1) % projetos.length] },
+    props: { projeto, proximo: cases[(i + 1) % cases.length] },
   }));
 }
 
-interface Props { projeto: Projeto; proximo: Projeto }
+interface Props { projeto: Case; proximo: Case }
 const { projeto: p, proximo } = Astro.props;
-const telas = [...p.telas.map((t) => ({ ...t, src: t.grande ?? t.src })), ...(telasExtras[p.slug] ?? [])];
+const partes = partesDaHistoria(p);
+const feito = partes.find((x) => x.n === 4)!;
+const partida = partidas[p.partida];
+const comTela = p.modulos.filter((m) => m.tela), semTela = p.modulos.filter((m) => !m.tela);
+const total = p.modulos.length;
+// os módulos sem tela própria vão de dois em dois
+const duplas = semTela.flatMap((_, i) => (i % 2 ? [] : [{ desde: comTela.length + i + 1, itens: semTela.slice(i, i + 2) }]));
+const estacoes = 1 + partes.length + comTela.length + duplas.length;
 ---
 
-<Base titulo={`${p.nome} | Kodaris Byte`} descricao={`${p.tipo} para ${p.cliente}. ${p.depois}`} caminho={`projetos/${p.slug}/`}>
-  <section class="cp-hero">
-    <div class="wrap">
-      <a class="cp-voltar" href={`${base}#projetos`}><span aria-hidden="true">←</span> Todos os projetos</a>
-      <p class="case-meta"><span>{p.tipo}</span> {p.cliente}</p>
-      <h1 class="cp-titulo">{p.nome}</h1>
-      <p class="cp-resumo">{p.depois}</p>
-      <Notebook projeto={p} grande />
-    </div>
-  </section>
+<Base titulo={`${p.nome} | Kodaris Byte`} descricao={`${p.tipo} para ${p.origem}. ${p.solucao}`} caminho={`projetos/${p.slug}/`}>
+  {/* --passos: 0.7 tela de rolagem por estação, como em caso.ts */}
+  <section class="cp-caso espera" data-partida={p.partida} style={`--passos: ${((estacoes - 1) * 0.7).toFixed(1)}`}>
+    <script is:inline>if (document.documentElement.classList.contains('anima')) document.currentScript.parentElement.classList.add('caso');</script>
+    <div class="caso-palco">
+      <div class="caso-visual">
+        <div class="hist-janela" style={`view-transition-name: notebook-${p.slug}`}>
+          {comTela.map((m, i) => <img src={media(m.tela!)} alt={`Tela ${m.nome} do ${p.nome}`} width="1200" height="629" loading={i ? 'lazy' : 'eager'} decoding="async" class:list={{ ativa: i === 0 }} />)}
+        </div>
+        <div class="caso-pe">
+          <div class="hist-abas">
+            {comTela.map((m, i) => <button type="button" class:list={{ ativa: i === 0 }}>{m.nome}</button>)}
+            {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
+          </div>
+          {p.nota && <p class="hist-nota">{p.nota}</p>}
+        </div>
+      </div>
 
-  <section class="secao">
-    <div class="wrap cp-antes-depois">
-      <div class="revelar">
-        <h2 class="cp-rotulo">O problema</h2>
-        <p>{p.antes}</p>
+      <div class="caso-partes">
+        <section class="caso-parte caso-capa" data-forma="capa">
+          <a class="cp-voltar" href={`${base}projetos/`}><span aria-hidden="true">←</span> Todos os projetos</a>
+          <p class="case-meta"><span>{p.tipo}</span> {p.origem}</p>
+          <h1 class="hist-nome">{p.nome}</h1>
+          <p class="hist-selo"><Nitidez n={partida.nitidez} />{partida.selo}</p>
+          <p class="caso-convite">Role para ver como chegamos aqui</p>
+        </section>
+        {partes.filter((x) => x.n < 4).map((x) => (
+          <section class="caso-parte" data-forma={x.n}>
+            <h2>{x.titulo}</h2>
+            <p>{x.texto}</p>
+          </section>
+        ))}
+        {comTela.map((m, i) => (
+          <section class="caso-parte" data-forma={i % 2 ? 'b' : 'a'} data-tela={i}>
+            <p class="caso-conta">O que o sistema faz, {i + 1} de {total}</p>
+            <h3>{m.nome}</h3>
+            <p>{m.texto}</p>
+          </section>
+        ))}
+        {duplas.map(({ desde, itens }, i) => (
+          <section class="caso-parte caso-dupla" data-forma={i % 2 ? 'f' : 'e'}>
+            <p class="caso-conta">O que o sistema faz, {itens.length > 1 ? `${desde} e ${desde + 1}` : desde} de {total}</p>
+            {itens.map((m) => <><h3>{m.nome}</h3><p>{m.texto}</p></>)}
+          </section>
+        ))}
+        <section class="caso-parte" data-forma="4">
+          <h2>{feito.titulo}</h2>
+          <p>{feito.texto}</p>
+          <ul class="hist-tec" aria-label="Tecnologias">{p.tecnologias.map((t) => <li>{t}</li>)}</ul>
+          <div class="hist-acoes"><a class="btn btn-primario" href={`${base}#contato`}>Contar a minha ideia</a></div>
+        </section>
       </div>
-      <div class="revelar">
-        <h2 class="cp-rotulo">A solução</h2>
-        <p>{p.depois}</p>
-      </div>
+
+      <nav class="caso-linha" aria-label="Partes da história">
+        {partes.map((x) => <button type="button" data-forma={x.n}><Nitidez n={x.n} /><span>{x.titulo}</span></button>)}
+      </nav>
     </div>
   </section>
 
@@ -49,45 +96,6 @@ const telas = [...p.telas.map((t) => ({ ...t, src: t.grande ?? t.src })), ...(te
       </div>
     </section>
   )}
-
-  <section class="secao">
-    <div class="wrap">
-      <h2 class="secao-titulo">O que o sistema faz</h2>
-      <ul class="cp-modulos">
-        {p.modulos.map((m, i) => (
-          <li class="revelar">
-            <span class="cp-modulo-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{m.nome}</h3>
-            <p>{m.texto}</p>
-          </li>
-        ))}
-      </ul>
-      {p.tecnico && (
-        <ul class="cp-tecnico revelar">
-          {p.tecnico.map((t) => <li>{t}</li>)}
-        </ul>
-      )}
-    </div>
-  </section>
-
-  <section class="secao">
-    <div class="wrap">
-      <h2 class="secao-titulo">As telas</h2>
-      <div class="cp-telas">
-        {telas.map((t) => (
-          <figure class="cp-tela revelar">
-            <div class="cp-janela">
-              <div class="cp-janela-barra" aria-hidden="true"><i></i><i></i><i></i></div>
-              <img src={media(t.src)} alt={`Tela ${t.nome} do ${p.nome}`} loading="lazy" decoding="async" />
-              {p.aviso && <span class="notebook-aviso">{p.aviso}</span>}
-            </div>
-            <figcaption>{t.nome}</figcaption>
-          </figure>
-        ))}
-      </div>
-      {p.nota && <p class="cp-nota">{p.nota}</p>}
-    </div>
-  </section>
 
   {p.depoimento && (
     <section class="secao">
@@ -120,7 +128,7 @@ const telas = [...p.telas.map((t) => ({ ...t, src: t.grande ?? t.src })), ...(te
         <a class="cp-proximo" href={`${base}projetos/${proximo.slug}/`}>
           <span class="cp-proximo-rotulo">Próximo case</span>
           <span class="cp-proximo-nome">{proximo.nome}</span>
-          <span class="cp-proximo-tipo">{proximo.tipo} · {proximo.cliente} <span aria-hidden="true">→</span></span>
+          <span class="cp-proximo-tipo">{proximo.tipo} · {proximo.origem} <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </div>
@@ -130,11 +138,13 @@ const telas = [...p.telas.map((t) => ({ ...t, src: t.grande ?? t.src })), ...(te
     // Carrega os scripts só depois que a página nova aparece: código rodando antes
     // disso cancela a transição entre páginas (@view-transition).
     (window as unknown as { kbRevelada: Promise<void> }).kbRevelada.then(async () => {
+      const { iniciarCase } = await import('../../scripts/espiral/case');
       const { iniciarAnimacoes } = await import('../../scripts/animacoes');
       const { iniciarFundo } = await import('../../scripts/fundo');
       const { iniciarEfeitos } = await import('../../scripts/efeitos');
-      iniciarAnimacoes();
       iniciarFundo();
+      await iniciarCase(); // decide entre 3D e versão plana: a rolagem e a altura da página dependem disso
+      iniciarAnimacoes();
       iniciarEfeitos();
     });
   </script>

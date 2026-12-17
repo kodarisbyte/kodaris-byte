@@ -1,0 +1,37 @@
+---
+// O K da marca em 4 estados: 1 = blocos soltos, 2 = se encaixando, 3 = montado em blocos, 4 = nítido.
+// Marca o ponto de partida de um projeto e as 4 partes da história.
+import { logoK } from '../data/site';
+interface Props { n: 1 | 2 | 3 | 4 }
+const { n } = Astro.props;
+
+const K: [number, number][] = [
+  [328, 314], [421, 251], [421, 456], [345, 532], [345, 558], [354, 558], [602, 308], [736, 308],
+  [484, 553], [509, 553], [542, 520], [549, 520], [750, 724], [618, 724], [427, 527], [421, 527], [421, 697], [328, 770],
+];
+const dentro = (x: number, y: number) => {
+  let d = false;
+  for (let i = 0, j = K.length - 1; i < K.length; j = i++) {
+    const [xi, yi] = K[i], [xj, yj] = K[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+};
+const sorteio = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+
+const L = 60; // lado do bloco
+const blocos: { x: number; y: number; solto: boolean }[] = [];
+for (let c = 0; c < 8; c++) for (let l = 0; l < 9; l++) {
+  const x = 302 + c * L, y = 246 + l * L;
+  if (!dentro(x + L / 2, y + L / 2)) continue;
+  const i = c * 9 + l;
+  const solto = sorteio(i) > (n === 1 ? 0 : n === 2 ? 0.68 : 1);
+  const forca = n === 1 ? 330 : 150;
+  blocos.push({ x: x + (solto ? (sorteio(i + 50) - 0.5) * forca : 0), y: y + (solto ? (sorteio(i + 90) - 0.5) * forca : 0), solto });
+}
+---
+<svg class="nitidez" viewBox="262 226 560 569" aria-hidden="true">
+  {n === 4
+    ? <path d={logoK} />
+    : blocos.map((b) => <rect x={Math.round(b.x)} y={Math.round(b.y)} width={L - 8} height={L - 8} opacity={b.solto ? 0.6 : 1} />)}
+</svg>
