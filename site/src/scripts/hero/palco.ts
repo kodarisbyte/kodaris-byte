@@ -198,6 +198,8 @@ export function iniciarPalco() {
     try { sessionStorage.setItem(CHAVE, '1'); } catch {}
     if (!(window as unknown as { kbHeroLigado?: boolean }).kbHeroLigado) avisarHero();
     window.dispatchEvent(new Event('kb:palco-fim'));
+    // o notebook sumiu de baixo do mouse parado: o cursor confere o que está ali agora
+    window.dispatchEvent(new Event('kb:cursor'));
   };
   if (!canvas || !nome || !tela || !site || !ui || !botao || !gl) { liberar(); return; }
   tela.inert = true; // enquanto o site está dentro do notebook, o foco fica no botão "Entrar no site"
