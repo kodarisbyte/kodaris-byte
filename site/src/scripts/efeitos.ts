@@ -116,6 +116,7 @@ function iniciarCursor() {
   const mover = (x: number, y: number) => { cursor.style.transform = `translate3d(${x}px, ${y}px, 0) scale(var(--escala, 1))`; };
 
   const rotulos: [string, string][] = [
+    ['.palco-3d.pronto', 'Entrar'],
     ['.notebook-tampa', 'Próxima'],
     ['.celular-video, .sn-cel', 'Som'],
     ['.equipe-foto', 'Abrir'],

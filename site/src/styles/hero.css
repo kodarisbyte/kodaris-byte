@@ -1,0 +1,78 @@
+/* ===================================================================
+   Hero em 3D (scripts/hero/cubos.ts) e abertura em palco (scripts/hero/palco.ts)
+   =================================================================== */
+
+/* ---------- cubos e legenda da tela do projeto ---------- */
+.hero-3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.legenda {
+  position: absolute; left: 0; top: 0; z-index: 1; margin: 0; font-size: .85rem; letter-spacing: .02em; color: var(--texto-suave);
+  opacity: 0; transition: opacity .5s; pointer-events: none; white-space: nowrap;
+}
+.legenda b { color: var(--lavanda-clara); font-weight: 500; }
+.legenda::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; background: var(--lavanda-clara); vertical-align: 1px; }
+
+/* ---------- título em 3D: cada letra é um bloco (face + 6 camadas de profundidade) ---------- */
+.hero-in { perspective: 1500px; perspective-origin: 30% 62%; }
+.titulo3d { position: relative; transform-style: preserve-3d; transform-origin: 30% 60%; }
+.titulo3d .linha { overflow: visible; transform-style: preserve-3d; white-space: nowrap; }
+/* até o script montar as letras, o título não pisca na forma antiga (e aparece sozinho se o script falhar) */
+html.anima .titulo3d:not(.montado) { visibility: hidden; animation: kb-aparecer 0s 3s forwards; }
+@keyframes kb-aparecer { to { visibility: visible; } }
+
+/* a letra deitada para trás (de costas, invisível) e levantando até ficar de pé */
+.titulo3d .linha > .l3 {
+  display: inline-block; position: relative; transform-style: preserve-3d; transform-origin: 50% 90%;
+  transform: rotateX(-100deg); visibility: hidden;
+  transition: transform 1.05s cubic-bezier(.2, .8, .2, 1);
+}
+.titulo3d .linha > .l3.vista { transform: none; visibility: visible; }
+.titulo3d .linha > .l3.some { visibility: hidden; transform: rotateX(-100deg); transition: none; }
+.titulo3d .linha > .l3.espaco { width: .26em; visibility: visible; }
+.l3 > span { backface-visibility: hidden; }
+.l3 .f { display: block; position: relative; }
+.l3 .c {
+  position: absolute; left: 0; top: 0;
+  transform: translate3d(calc(var(--k) * .0045em), calc(var(--k) * .006em), calc(var(--k) * -.018em));
+}
+.titulo3d .cursor-digitar { transform: none; transition: none; }
+
+/* subtítulo e botões entram depois de "software." */
+.hero-animado .hero-pe { transition: opacity .9s, transform .9s; }
+.hero-animado .hero-pe:not(.vista) { opacity: 0; transform: translateY(16px); }
+
+/* ---------- palco: enquanto html.palco existir, o site inteiro mora dentro da tela do notebook ---------- */
+html.palco, html.palco body { height: 100%; overflow: hidden; }
+.palco-cena, .palco-ui { display: none; }
+
+html.palco .palco-cena {
+  display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: radial-gradient(130% 95% at 50% 36%, #3b3058 0%, #261e3b 42%, #140f22 78%, #0b0b14 100%);
+}
+.palco-nome {
+  position: absolute; left: 50%; top: 37%; margin: 0; white-space: nowrap; transform-origin: 50% 50%;
+  font: 300 10vw/1 var(--f-display); letter-spacing: -.045em; color: var(--texto);
+  transform: translate(-50%, -50%); opacity: 0; transition: opacity 1.2s;
+}
+html.palco .palco-nome.vista { opacity: 1; }
+.palco-3d { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
+.palco-3d.pronto { cursor: pointer; }
+
+html.palco .palco-tela {
+  position: fixed; left: 0; top: 0; z-index: 1; overflow: hidden; background: var(--noite);
+  transform-origin: 0 0; pointer-events: none; opacity: 0; backface-visibility: hidden;
+}
+/* reflexo do vidro por cima do site, só enquanto ele está dentro do notebook */
+html.palco .palco-tela::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(112deg, rgb(255 255 255 / .09), rgb(255 255 255 / .02) 38%, transparent 55%);
+  opacity: var(--brilho, 1);
+}
+html.palco .palco-site { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; overflow: hidden; }
+
+html.palco .palco-ui {
+  display: flex; position: fixed; left: 50%; bottom: max(64px, 6vh); z-index: 2; transform: translateX(-50%);
+  flex-direction: column; align-items: center; gap: 10px; opacity: 0; transition: opacity .8s;
+}
+html.palco .palco-ui.vista { opacity: 1; }
+.palco-entrar { border: 0; }
+.palco-ui span { color: var(--texto-suave); font-size: .85rem; letter-spacing: .02em; }

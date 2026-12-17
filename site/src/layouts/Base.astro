@@ -8,7 +8,7 @@ import { base, media } from '../data/site';
 interface Props {
   titulo: string;
   descricao: string;
-  /** só a página inicial tem a intro animada */
+  /** só a página inicial tem a abertura em palco (notebook 3D com o site dentro da tela) */
   intro?: boolean;
   /** caminho da página a partir da base, ex.: 'projetos/erp-una/' */
   caminho?: string;
@@ -44,15 +44,16 @@ const inicio = intro ? '' : base;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Marca antes do primeiro paint: animações ligadas e (só na home) se a intro vai rodar -->
+    <!-- Marca antes do primeiro paint: animações ligadas e (só na home) se a abertura em palco vai rodar:
+         uma vez por sessão, sem "reduzir movimento" e sem âncora no endereço (quem chega em #contato vai direto) -->
     <script is:inline define:vars={{ intro }}>
       (function () {
         var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var vista = false;
-        try { vista = sessionStorage.getItem('kb-intro') === '1'; } catch (e) {}
+        try { vista = sessionStorage.getItem('kb-palco') === '1'; } catch (e) {}
         document.documentElement.classList.add('js');
         if (!reduz) document.documentElement.classList.add('anima');
-        if (intro && !reduz && !vista) document.documentElement.classList.add('com-intro');
+        if (intro && !reduz && !vista && !location.hash) document.documentElement.classList.add('palco');
       })();
       // Os scripts das páginas só começam depois que a página nova aparece:
       // mexer no DOM antes disso cancela a transição entre páginas (@view-transition).
@@ -69,19 +70,24 @@ const inicio = intro ? '' : base;
   <body>
     <slot name="antes" />
 
-    <div class="fundo" aria-hidden="true">
-      <div class="fundo-aurora"><span class="mancha m1"></span><span class="mancha m2"></span><span class="mancha m3"></span></div>
-      <div class="fundo-pontos"></div>
-      <canvas class="fundo-bytes"></canvas>
-      <div class="fundo-grao"></div>
+    <!-- O site mora dentro de .palco-tela: na abertura da home (html.palco) ele é a tela do notebook; fora dela, as duas divs não têm estilo -->
+    <div class="palco-tela">
+      <div class="palco-site">
+        <div class="fundo" aria-hidden="true">
+          <div class="fundo-aurora"><span class="mancha m1"></span><span class="mancha m2"></span><span class="mancha m3"></span></div>
+          <div class="fundo-pontos"></div>
+          <canvas class="fundo-bytes"></canvas>
+          <div class="fundo-grao"></div>
+        </div>
+
+        <Topo inicio={inicio} />
+
+        <main id="inicio">
+          <slot />
+        </main>
+
+        <Rodape />
+      </div>
     </div>
-
-    <Topo inicio={inicio} />
-
-    <main id="inicio">
-      <slot />
-    </main>
-
-    <Rodape />
   </body>
 </html>
