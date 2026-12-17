@@ -50,7 +50,6 @@ main, .rodape { position: relative; z-index: 1; }
   transform-style: preserve-3d;
   transform: rotateY(180deg); /* sem intro: já mostra o K */
 }
-html.com-intro .marca-moeda { transform: none; }
 .marca-face {
   position: absolute;
   inset: 0;
@@ -99,8 +98,6 @@ html.com-intro .marca-moeda { transform: none; }
   background: radial-gradient(circle, rgb(122 95 176 / .38), rgb(72 56 104 / .16) 45%, transparent 70%);
   pointer-events: none;
 }
-.hero-bytes { position: absolute; inset: 0; pointer-events: none; }
-@media (max-width: 760px) { .hero-bytes { opacity: .5; } }
 .hero-in { position: relative; }
 .hero-titulo {
   font-weight: 300;
@@ -112,8 +109,6 @@ html.com-intro .marca-moeda { transform: none; }
 .linha { display: block; overflow: hidden; padding-bottom: .06em; }
 .linha > span { display: inline-block; }
 .hero-titulo .linha:last-child { color: var(--lavanda-clara); }
-/* digitação: letras escondidas até o script mostrar (só com animação ligada) */
-html.anima .digitar .letra:not(.vista) { opacity: 0; }
 .cursor-digitar {
   display: inline-block;
   width: .07em;
@@ -474,69 +469,6 @@ html.cursor-ativo input[type="range"] { cursor: pointer !important; }
 .ico { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
 .contato-email { margin-top: 28px; color: var(--texto-suave); }
 .contato-email a { color: var(--lavanda-clara); text-underline-offset: 3px; }
-
-/* ---------- intro ---------- */
-.intro { display: none; }
-html.com-intro .intro {
-  display: grid;
-  place-items: center;
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: var(--noite);
-}
-.intro-logo,
-.intro-src { display: none; }
-html.com-intro .intro-logo {
-  display: block;
-  z-index: 51;
-  position: fixed;
-  width: min(78vmin, 640px);
-  height: auto;
-  aspect-ratio: 1;
-  pointer-events: none;
-  will-change: transform;
-}
-/* o vídeo precisa estar "visível" para o navegador decodificar; fica fora da tela */
-html.com-intro .intro-src {
-  display: block;
-  position: fixed;
-  left: -10px;
-  top: -10px;
-  width: 2px;
-  height: 2px;
-  opacity: 0;
-  pointer-events: none;
-}
-/* sem WebGL: usa o próprio vídeo com blend (plano B) */
-html.com-intro .intro-src.plano-b {
-  left: auto;
-  top: auto;
-  z-index: 51;
-  width: min(78vmin, 640px);
-  height: auto;
-  aspect-ratio: 1;
-  opacity: 1;
-  mix-blend-mode: screen;
-}
-.intro-pular {
-  position: fixed;
-  right: var(--gutter);
-  bottom: 24px;
-  background: none;
-  border: 1px solid var(--linha);
-  color: var(--texto-suave);
-  border-radius: 999px;
-  padding: .55em 1.1em;
-  font: 500 .9rem var(--f-texto);
-  cursor: pointer;
-}
-.intro-pular:hover { color: var(--texto); border-color: var(--lavanda); }
-/* conteúdo começa escondido enquanto a intro roda */
-html.com-intro .topo > .wrap > *,
-html.com-intro .hero-pe,
-html.com-intro .hero-aura { opacity: 0; }
-html.com-intro .linha > span { transform: translateY(105%); }
 
 /* ---------- página do case (/projetos/<slug>/): a história fica em espiral.css; o topo serve à de privacidade ---------- */
 .cp-hero { padding: calc(var(--header-h) + clamp(40px, 8vh, 96px)) 0 clamp(48px, 8vh, 96px); position: relative; z-index: 1; }
