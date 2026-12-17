@@ -304,7 +304,8 @@ function iniciarServicos() {
 // ===================================================================
 
 function iniciarRolagemSuave() {
-  if (reduzMovimento()) return;
+  // a página do case em 3D já conduz a própria rolagem (scripts/espiral/caso.ts)
+  if (reduzMovimento() || document.querySelector('.cp-caso.caso')) return;
   // âncoras: o Lenis já respeita o scroll-padding-top do CSS (altura do topo)
   const lenis = new Lenis({ autoRaf: false, lerp: 0.1, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);

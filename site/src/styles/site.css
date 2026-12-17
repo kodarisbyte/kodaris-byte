@@ -235,7 +235,27 @@ html.anima .digitar .letra:not(.vista) { opacity: 0; }
   .case, .case:nth-of-type(even) { grid-template-columns: 1fr; }
   .case:nth-of-type(even) .case-texto { order: 0; }
 }
-.mais-cases { margin-top: 28px; color: var(--texto-suave); }
+/* convite para /projetos/: as telas em leque, que se abre com o mouse */
+.mais-projetos {
+  position: relative; display: grid; justify-items: center; gap: clamp(20px, 3.5vh, 36px); margin-top: clamp(40px, 8vh, 88px);
+  padding: clamp(44px, 8vh, 84px) 24px clamp(36px, 6vh, 60px); overflow: hidden;
+  border: 1px solid rgb(150 110 230 / .3); border-radius: 28px; text-align: center; text-decoration: none;
+  background: radial-gradient(60% 90% at 50% 0, rgb(122 95 176 / .34), transparent 70%), #13101e; transition: border-color .3s;
+}
+.mais-leque { display: grid; place-items: center; width: 100%; perspective: 1100px; transform-style: preserve-3d; }
+.mais-leque img {
+  grid-area: 1 / 1; width: clamp(150px, 21vw, 290px); height: auto; border-radius: 12px; border: 1px solid rgb(200 184 232 / .22);
+  box-shadow: 0 24px 50px -18px rgb(0 0 0 / .8);
+  transform: translateX(calc(var(--i) * 62%)) translateZ(calc(max(var(--i), -1 * var(--i)) * 70px - 60px)) rotateY(calc(var(--i) * -24deg));
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+.mais-texto { display: grid; justify-items: center; gap: 12px; }
+.mais-titulo { padding: .85em 1.6em; border-radius: 999px; background: var(--lavanda-clara); color: var(--noite); font: 500 1.1rem/1 var(--f-texto); transition: background-color .2s; }
+.mais-sub { color: #c6c0d4; }
+.mais-projetos:hover { border-color: var(--lavanda-clara); }
+.mais-projetos:hover .mais-titulo { background: #fff; }
+.mais-projetos:hover .mais-leque img { transform: translateX(calc(var(--i) * 76%)) translateZ(calc(max(var(--i), -1 * var(--i)) * 95px - 40px)) rotateY(calc(var(--i) * -30deg)); }
+.mais-projetos:focus-visible { border-radius: 28px; }
 
 /* mockup: notebook com as telas do sistema passando */
 .notebook { margin: 0; width: 100%; position: relative; z-index: 1; }
@@ -307,7 +327,6 @@ html.anima .digitar .letra:not(.vista) { opacity: 0; }
   height: 1px;
   background: var(--lavanda);
 }
-.mais-cases a { color: var(--lavanda-clara); }
 .case-link { display: inline-flex; gap: .4em; margin-top: clamp(20px, 3vh, 32px); color: var(--lavanda-clara); font-weight: 500; text-decoration: none; }
 .case-link span { transition: transform .3s; }
 .case-link:hover span { transform: translateX(4px); }
@@ -519,34 +538,15 @@ html.com-intro .hero-pe,
 html.com-intro .hero-aura { opacity: 0; }
 html.com-intro .linha > span { transform: translateY(105%); }
 
-/* ---------- página do case (/projetos/<slug>/) ---------- */
+/* ---------- página do case (/projetos/<slug>/): a história fica em espiral.css; o topo serve à de privacidade ---------- */
 .cp-hero { padding: calc(var(--header-h) + clamp(40px, 8vh, 96px)) 0 clamp(48px, 8vh, 96px); position: relative; z-index: 1; }
 .cp-voltar { display: inline-flex; gap: .5em; margin-bottom: clamp(28px, 5vh, 48px); color: var(--texto-suave); text-decoration: none; }
 .cp-voltar:hover { color: var(--lavanda-clara); }
 .cp-titulo { font-size: clamp(2.6rem, 8vw, 7rem); font-weight: 300; line-height: 1; letter-spacing: -.035em; }
 .cp-resumo { margin: clamp(20px, 3vh, 32px) 0 clamp(40px, 7vh, 80px); max-width: 52ch; font-size: 1.2rem; color: var(--texto-suave); }
-.notebook-grande { max-width: 1100px; margin-inline: auto; padding-inline: 6%; } /* a base passa 6% para os lados */
-.cp-antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); }
-.cp-antes-depois p { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.5; max-width: 40ch; }
-.cp-rotulo { font: 500 1rem var(--f-texto); color: var(--lavanda); margin-bottom: 14px; }
 .cp-resultados { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 24px; }
 .cp-resultados strong { display: block; font: 300 clamp(2.6rem, 5vw, 4rem)/1 var(--f-display); color: var(--lavanda-clara); margin-bottom: 10px; }
 .cp-resultados span { color: var(--texto-suave); }
-.cp-modulos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.cp-modulos li { padding: clamp(22px, 2.6vw, 32px); border: 1px solid var(--linha); border-radius: 22px; background: rgb(21 19 31 / .6); }
-.cp-modulo-n { display: block; font: 300 1rem var(--f-display); color: var(--violeta); margin-bottom: 18px; }
-.cp-modulos h3 { font-size: 1.2rem; margin-bottom: 10px; }
-.cp-modulos p { color: var(--texto-suave); }
-.cp-tecnico { list-style: none; margin: clamp(28px, 5vh, 48px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.cp-tecnico li { padding: .6em 1.1em; border-radius: 999px; background: rgb(122 95 176 / .14); color: var(--lavanda-clara); font-size: .95rem; }
-.cp-telas { display: grid; gap: clamp(40px, 8vh, 88px); }
-.cp-tela { margin: 0; }
-.cp-janela { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #34304a; background: #1d1a2a; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .8), 0 0 60px -30px rgb(122 95 176 / .45); }
-.cp-janela-barra { display: flex; gap: 7px; padding: 12px 16px; background: #1d1a2a; border-bottom: 1px solid #2a2638; }
-.cp-janela-barra i { width: 11px; height: 11px; border-radius: 50%; background: #3a3550; }
-.cp-janela img { width: 100%; height: auto; }
-.cp-tela figcaption { margin-top: 16px; color: var(--texto-suave); text-align: center; }
-.cp-nota { margin-top: clamp(28px, 5vh, 48px); color: var(--texto-suave); font-size: .95rem; text-align: center; }
 .cp-depoimento { margin: 0; max-width: 52rem; }
 .cp-depoimento p { font: 300 clamp(1.6rem, 3vw, 2.4rem)/1.3 var(--f-display); }
 .cp-depoimento cite { display: block; margin-top: 20px; color: var(--texto-suave); font-style: normal; }
@@ -557,10 +557,8 @@ html.com-intro .linha > span { transform: translateY(105%); }
 .cp-proximo-tipo { color: var(--lavanda-clara); font-size: .95rem; }
 .cp-fim .contato-in { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
 @media (max-width: 860px) {
-  .cp-antes-depois, .cp-fim .contato-in { grid-template-columns: 1fr; }
-  .cp-modulos { grid-template-columns: 1fr; }
+  .cp-fim .contato-in { grid-template-columns: 1fr; }
 }
-@media (min-width: 861px) and (max-width: 1100px) { .cp-modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- política de privacidade (/privacidade/) ---------- */
 .priv-data { color: var(--texto-suave); font-size: .95rem; margin-top: calc(-1 * clamp(24px, 5vh, 64px)); }

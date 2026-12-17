@@ -14,7 +14,10 @@ export function iniciarFundo() {
   const fundo = document.querySelector<HTMLElement>('.fundo');
   if (!fundo) return;
   iniciarAurora(fundo);
-  iniciarCampoDeBytes(fundo.querySelector('.fundo-bytes')).ligar(true);
+  const campo = iniciarCampoDeBytes(fundo.querySelector('.fundo-bytes'));
+  campo.ligar(true);
+  // com a página coberta (história de um projeto aberta), o campo para de desenhar
+  window.addEventListener('kb:fundo', (e) => campo.pausar(!(e as CustomEvent<boolean>).detail));
 }
 
 // Aurora: 3 manchas fixas que mudam de lugar conforme a rolagem
@@ -43,11 +46,12 @@ function iniciarAurora(fundo: HTMLElement) {
 
 // Bytes: quadradinhos espalhados com profundidade (os mais "perto" andam mais na rolagem)
 function iniciarCampoDeBytes(canvas: HTMLCanvasElement | null) {
-  if (!canvas) return { ligar: () => {} };
+  if (!canvas) return { ligar: () => {}, pausar: () => {} };
   const ctx = canvas.getContext('2d')!;
   let w = 0, h = 0, dpr = 1;
   let pontos: { x: number; y: number; z: number; t: number }[] = [];
   let ligado = false;
+  let pausado = false;
   let raf = 0;
 
   const montar = () => {
@@ -76,6 +80,12 @@ function iniciarCampoDeBytes(canvas: HTMLCanvasElement | null) {
   };
 
   const loop = (t: number) => { desenhar(t); raf = requestAnimationFrame(loop); };
+  const pausar = (sim: boolean) => {
+    pausado = sim;
+    if (!ligado || reduz()) return;
+    cancelAnimationFrame(raf);
+    if (!sim && !document.hidden) raf = requestAnimationFrame(loop);
+  };
   const ligar = (sim: boolean) => {
     ligado = sim;
     cancelAnimationFrame(raf);
@@ -88,7 +98,7 @@ function iniciarCampoDeBytes(canvas: HTMLCanvasElement | null) {
   document.addEventListener('visibilitychange', () => {
     if (!ligado || reduz()) return;
     cancelAnimationFrame(raf);
-    if (!document.hidden) raf = requestAnimationFrame(loop);
+    if (!document.hidden && !pausado) raf = requestAnimationFrame(loop);
   });
-  return { ligar };
+  return { ligar, pausar };
 }

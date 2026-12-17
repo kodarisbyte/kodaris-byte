@@ -1,3 +1,5 @@
+import { projetos, type Tela } from './projetos';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const media = (f: string) => `${base}media/${f}`;
 
@@ -50,93 +52,6 @@ export const servicos = [
     cases: 'Veja o ERP UNA e o Gestão de Seguros',
   },
 ];
-
-// ---------------------------------------------------------------------------
-// Cases. Cada um vira um card na página inicial e uma página em /projetos/<slug>/.
-// Escreva só o que é verdade sobre o projeto: resultados e depoimento entram
-// quando o cliente fornecer (campos opcionais `resultados` e `depoimento`).
-// ---------------------------------------------------------------------------
-
-export interface Tela { src: string; nome: string; grande?: string }
-export interface Projeto {
-  slug: string;
-  nome: string;
-  cliente: string;
-  tipo: string;
-  antes: string;
-  depois: string;
-  aviso?: string;
-  nota?: string;
-  telas: Tela[];
-  modulos: { nome: string; texto: string }[];
-  tecnico?: string[];
-  resultados?: { numero: string; texto: string }[];
-  depoimento?: { texto: string; autor: string };
-}
-
-export const projetos: Projeto[] = [
-  {
-    slug: 'erp-una',
-    nome: 'ERP UNA',
-    cliente: 'UNA Comunicação',
-    tipo: 'Sistema de gestão',
-    antes: 'A agência controlava JOBs, prazos e financeiro em planilhas separadas. A informação ficava espalhada e era difícil saber o que estava atrasado.',
-    depois: 'Um ERP feito para a rotina da agência: cada JOB com prazos, responsáveis e financeiro no mesmo lugar, e uma visão clara do que precisa de atenção.',
-    // Prints reais com dados de clientes e valores borrados (pixelados) antes de publicar.
-    nota: 'Nomes de clientes, descrições e valores foram borrados para proteger os dados da agência.',
-    telas: [
-      { src: 'una/jobs.webp', nome: 'JOBs' },
-      { src: 'una/fluxo.webp', nome: 'Fluxo de caixa' },
-      { src: 'una/abrir-job.webp', nome: 'Abrir JOB' },
-    ],
-    modulos: [
-      { nome: 'JOBs', texto: 'O centro do sistema. Cada JOB tem código, cliente, prioridade, status, prazo e valor, com busca e filtros por status, prioridade, responsável e cliente.' },
-      { nome: 'Clientes, fornecedores e prestadores', texto: 'Cadastros de quem a agência atende e de quem ela contrata, ligados aos JOBs e ao financeiro.' },
-      { nome: 'Contas a receber e a pagar', texto: 'Lançamentos do dia a dia, ligados aos JOBs e aos clientes.' },
-      { nome: 'Fluxo de caixa', texto: 'Total recebido, gasto e saldo do período, receitas x despesas e a distribuição por cliente e por categoria.' },
-      { nome: 'Relatórios', texto: 'DRE e outras visões para a diretoria acompanhar o resultado.' },
-      { nome: 'Usuários e auditoria', texto: 'Cada pessoa com o seu acesso e um registro do que foi alterado e por quem.' },
-    ],
-  },
-  {
-    slug: 'gestao-de-seguros',
-    nome: 'Gestão de Seguros',
-    cliente: 'Corretora de seguros',
-    tipo: 'Sistema desktop',
-    antes: 'Segurados, apólices e vencimentos ficavam em planilhas. Renovações escapavam do prazo e o cálculo de prêmios e comissões era feito à mão.',
-    depois: 'Um programa para Windows que funciona offline: segurados, apólices, renovações agrupadas por urgência e financeiro com comissões e exportação para Excel.',
-    // Prints feitos com o banco de demonstração (nomes e documentos fictícios).
-    aviso: 'Dados fictícios',
-    nota: 'As telas usam o banco de demonstração: nomes, CPFs e valores são fictícios.',
-    telas: [
-      { src: 'seguros/painel.webp', nome: 'Painel', grande: 'seguros/tela/painel.webp' },
-      { src: 'seguros/apolices.webp', nome: 'Apólices', grande: 'seguros/tela/apolices.webp' },
-      { src: 'seguros/renovacoes.webp', nome: 'Renovações', grande: 'seguros/tela/renovacoes.webp' },
-    ],
-    modulos: [
-      { nome: 'Painel', texto: 'Quantas apólices estão ativas, quanto há em prêmios e comissões, e uma linha do tempo com a vigência de cada apólice e o que vence nos próximos 30 dias.' },
-      { nome: 'Segurados', texto: 'Dados de contato de cada cliente e todas as apólices dele num só lugar.' },
-      { nome: 'Apólices', texto: 'Busca por número, segurado, CPF/CNPJ, seguradora ou bem segurado (placa, endereço), com o status e a vigência de cada uma.' },
-      { nome: 'Renovações', texto: 'Apólices agrupadas por urgência: vencidas, até 7 dias, de 8 a 30 e de 31 a 90 dias, com o botão de renovar em cada uma.' },
-      { nome: 'Financeiro', texto: 'Prêmios e comissões por período, comissão por mês e participação de cada cliente, com exportação para Excel.' },
-      { nome: 'Tipos de seguro', texto: 'Automóvel, residencial, vida, saúde, viagem, empresarial e os que a corretora quiser cadastrar.' },
-    ],
-    tecnico: [
-      'Funciona sem internet: os dados ficam num banco SQLite no próprio computador.',
-      'Instalador para Windows 10 e 11; atualizar por cima mantém todos os dados.',
-      'Backup simples: basta copiar um arquivo.',
-    ],
-  },
-];
-
-// Telas extras que só aparecem na página do case (além das do notebook)
-export const telasExtras: Record<string, Tela[]> = {
-  'gestao-de-seguros': [
-    { src: 'seguros/tela/segurados.webp', nome: 'Segurados' },
-    { src: 'seguros/tela/financeiro.webp', nome: 'Financeiro' },
-    { src: 'seguros/tela/nova-apolice.webp', nome: 'Nova apólice' },
-  ],
-};
 
 // Equipe (seção "Quem faz"). Fotos em public/media/equipe, quadradas 480px.
 // Foto nova? Atualize também o contorno dela em scripts/equipe/contornos.ts.
@@ -203,7 +118,7 @@ export const equipe: Pessoa[] = [
     projetos: [
       {
         tipo: 'Sistema desktop', contexto: 'Corretora de seguros', nome: 'Gestão de Seguros',
-        texto: 'Programa para Windows que funciona offline: apólices, renovações por urgência e comissões no lugar das planilhas.',
+        texto: 'Programa para Windows que funciona offline: apólices, renovações por urgência e comissões, no lugar de um sistema de 2008.',
         telas: telasDoCase('gestao-de-seguros'),
         link: { url: 'projetos/gestao-de-seguros/', texto: 'Ver o case completo' },
         aviso: 'Dados fictícios',

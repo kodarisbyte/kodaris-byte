@@ -24,7 +24,9 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+html { scroll-padding-top: var(--header-h); }
+/* com as animações ligadas quem suaviza é o Lenis; junto com ele, isto faz o ScrollTrigger medir a página no lugar errado */
+@media (prefers-reduced-motion: no-preference) { html:not(.anima) { scroll-behavior: smooth; } }
 
 /* Em telas de notebook/desktop tudo fica 10% maior (equivale ao zoom de 110%):
    textos e componentes em rem crescem junto, e a largura máxima acompanha. */
@@ -78,6 +80,5 @@ p { margin: 0; }
 .btn-linha:hover { border-color: var(--lavanda); }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
